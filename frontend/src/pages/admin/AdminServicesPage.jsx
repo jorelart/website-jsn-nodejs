@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Plus, Pencil, Trash2, X, Save } from 'lucide-react';
 import { servicesApi } from '../../services/api';
 import { DynamicIcon, AVAILABLE_ICONS } from '../../utils/iconMap';
+import { confirmDelete, notifyCmsChange } from '../../utils/cmsAlerts';
 
 const EMPTY_PILLAR = {
   title: '',
@@ -81,20 +82,22 @@ const AdminServicesPage = () => {
       }
       setModalOpen(false);
       await loadPillars();
+      notifyCmsChange('success', editingId ? 'Pilar bisnis berhasil diperbarui.' : 'Pilar bisnis berhasil ditambahkan.');
     } catch (err) {
-      alert(err.response?.data?.message || 'Gagal menyimpan pilar bisnis.');
+      notifyCmsChange('error', err.response?.data?.message || 'Gagal menyimpan pilar bisnis.');
     } finally {
       setSaving(false);
     }
   };
 
   const handleDelete = async (id, title) => {
-    if (!window.confirm(`Hapus pilar bisnis "${title}"?`)) return;
+    if (!(await confirmDelete('pilar bisnis', `Pilar "${title}" akan dihapus permanen.`))) return;
     try {
       await servicesApi.remove(id);
       await loadPillars();
+      notifyCmsChange('success', 'Pilar bisnis berhasil dihapus.');
     } catch (err) {
-      alert(err.response?.data?.message || 'Gagal menghapus pilar bisnis.');
+      notifyCmsChange('error', err.response?.data?.message || 'Gagal menghapus pilar bisnis.');
     }
   };
 

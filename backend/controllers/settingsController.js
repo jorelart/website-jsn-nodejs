@@ -19,10 +19,41 @@ exports.getSettings = async (_req, res) => {
   }
 };
 
+exports.getRobotsTxt = async (_req, res) => {
+  try {
+    const [rows] = await pool.query('SELECT robots_txt FROM site_settings WHERE id = 1 LIMIT 1');
+    const content = rows[0]?.robots_txt || 'User-agent: *\nAllow: /\n';
+    res.type('text/plain').set('Cache-Control', 'public, max-age=300').send(content);
+  } catch (error) {
+    console.error('Get robots.txt Error:', error);
+    res.type('text/plain').status(500).send('');
+  }
+};
+
+exports.getAdsTxt = async (_req, res) => {
+  try {
+    const [rows] = await pool.query('SELECT ads_txt FROM site_settings WHERE id = 1 LIMIT 1');
+    const content = rows[0]?.ads_txt?.trim();
+    if (!content) return res.status(404).type('text/plain').send('');
+    return res.type('text/plain').set('Cache-Control', 'public, max-age=300').send(content);
+  } catch (error) {
+    console.error('Get ads.txt Error:', error);
+    return res.type('text/plain').status(500).send('');
+  }
+};
+
 exports.updateSettings = async (req, res) => {
   try {
     const {
       company_name,
+      logo_light_url,
+      logo_dark_url,
+      favicon_url,
+      meta_title,
+      meta_description,
+      meta_keywords,
+      robots_txt,
+      ads_txt,
       company_tagline,
       company_tagline_en,
       hero_badge,
@@ -60,6 +91,19 @@ exports.updateSettings = async (req, res) => {
 
     let finalHeroImage = hero_image_url;
     let finalAboutImage = about_image_url;
+    let finalLogoLight = logo_light_url;
+    let finalLogoDark = logo_dark_url;
+    let finalFavicon = favicon_url;
+
+    if (req.files?.logo_light?.[0]) {
+      finalLogoLight = `/uploads/images/${req.files.logo_light[0].filename}`;
+    }
+    if (req.files?.logo_dark?.[0]) {
+      finalLogoDark = `/uploads/images/${req.files.logo_dark[0].filename}`;
+    }
+    if (req.files?.favicon?.[0]) {
+      finalFavicon = `/uploads/images/${req.files.favicon[0].filename}`;
+    }
 
     if (req.files?.hero_image?.[0]) {
       finalHeroImage = `/uploads/images/${req.files.hero_image[0].filename}`;
@@ -74,6 +118,14 @@ exports.updateSettings = async (req, res) => {
     await pool.query(
       `UPDATE site_settings SET
         company_name = COALESCE(?, company_name),
+        logo_light_url = COALESCE(?, logo_light_url),
+        logo_dark_url = COALESCE(?, logo_dark_url),
+        favicon_url = COALESCE(?, favicon_url),
+        meta_title = COALESCE(?, meta_title),
+        meta_description = COALESCE(?, meta_description),
+        meta_keywords = COALESCE(?, meta_keywords),
+        robots_txt = COALESCE(?, robots_txt),
+        ads_txt = COALESCE(?, ads_txt),
         company_tagline = COALESCE(?, company_tagline),
         company_tagline_en = COALESCE(?, company_tagline_en),
         hero_badge = COALESCE(?, hero_badge),
@@ -110,6 +162,14 @@ exports.updateSettings = async (req, res) => {
       WHERE id = 1`,
       [
         company_name,
+        finalLogoLight,
+        finalLogoDark,
+        finalFavicon,
+        meta_title,
+        meta_description,
+        meta_keywords,
+        robots_txt,
+        ads_txt,
         company_tagline,
         company_tagline_en,
         hero_badge,

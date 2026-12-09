@@ -87,6 +87,7 @@ exports.getDashboardSummary = async (_req, res) => {
     const [[{ totalPillars }]] = await pool.query('SELECT COUNT(*) AS totalPillars FROM business_pillars');
     const [[{ totalHeroSlides }]] = await pool.query('SELECT COUNT(*) AS totalHeroSlides FROM hero_slides');
     const [[{ totalCoveragePoints }]] = await pool.query('SELECT COUNT(*) AS totalCoveragePoints FROM coverage_points');
+    const [[{ totalPartners }]] = await pool.query('SELECT COUNT(*) AS totalPartners FROM partners');
 
     const [recentLeads] = await pool.query(
       'SELECT id, submission_type, company_name, pic_name, pic_email, interested_pillar, status, created_at FROM leads ORDER BY created_at DESC LIMIT 5'
@@ -106,7 +107,8 @@ exports.getDashboardSummary = async (_req, res) => {
           reports: totalReports,
           pillars: totalPillars,
           heroSlides: totalHeroSlides,
-          coveragePoints: totalCoveragePoints
+          coveragePoints: totalCoveragePoints,
+          partners: totalPartners
         },
         recentLeads,
         recentArticles

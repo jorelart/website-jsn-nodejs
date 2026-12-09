@@ -6,7 +6,14 @@ const AuthContext = createContext(null);
 export const AuthProvider = ({ children }) => {
   const [admin, setAdmin] = useState(() => {
     const saved = localStorage.getItem('jsn_cms_admin');
-    return saved ? JSON.parse(saved) : null;
+    if (!saved) return null;
+    try {
+      return JSON.parse(saved);
+    } catch (_error) {
+      localStorage.removeItem('jsn_cms_admin');
+      localStorage.removeItem('jsn_cms_token');
+      return null;
+    }
   });
   const [token, setToken] = useState(() => localStorage.getItem('jsn_cms_token') || null);
   const [loading, setLoading] = useState(true);

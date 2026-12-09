@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Plus, Pencil, Trash2, FileText, Upload, ExternalLink, X, Save } from 'lucide-react';
 import { reportsApi, resolveAssetUrl } from '../../services/api';
+import { confirmDelete, notifyCmsChange } from '../../utils/cmsAlerts';
 
 const REPORT_CATEGORIES = [
   'Annual Report',
@@ -68,7 +69,7 @@ const AdminReportsPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!editingId && !pdfFile) {
-      alert('Silakan pilih file dokumen PDF yang akan diunggah.');
+      notifyCmsChange('warning', 'Silakan pilih file dokumen PDF yang akan diunggah.');
       return;
     }
 
@@ -93,20 +94,22 @@ const AdminReportsPage = () => {
 
       setModalOpen(false);
       await loadReports();
+      notifyCmsChange('success', editingId ? 'Dokumen laporan berhasil diperbarui.' : 'Dokumen laporan berhasil ditambahkan.');
     } catch (err) {
-      alert(err.response?.data?.message || 'Gagal menyimpan dokumen laporan.');
+      notifyCmsChange('error', err.response?.data?.message || 'Gagal menyimpan dokumen laporan.');
     } finally {
       setSaving(false);
     }
   };
 
   const handleDelete = async (id, title) => {
-    if (!window.confirm(`Hapus dokumen "${title}"?`)) return;
+    if (!(await confirmDelete('dokumen laporan', `Dokumen "${title}" akan dihapus permanen.`))) return;
     try {
       await reportsApi.remove(id);
       await loadReports();
+      notifyCmsChange('success', 'Dokumen laporan berhasil dihapus.');
     } catch (err) {
-      alert(err.response?.data?.message || 'Gagal menghapus dokumen.');
+      notifyCmsChange('error', err.response?.data?.message || 'Gagal menghapus dokumen.');
     }
   };
 

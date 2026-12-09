@@ -19,10 +19,17 @@ CREATE TABLE IF NOT EXISTS `admins` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 2. Tabel Site Settings, KPI Stats & About Showcase Card Configuration (Bilingual ID/EN)
-DROP TABLE IF EXISTS `site_settings`;
-CREATE TABLE `site_settings` (
+CREATE TABLE IF NOT EXISTS `site_settings` (
   `id` INT PRIMARY KEY DEFAULT 1,
   `company_name` VARCHAR(150) NOT NULL,
+  `logo_light_url` VARCHAR(255) DEFAULT NULL,
+  `logo_dark_url` VARCHAR(255) DEFAULT NULL,
+  `favicon_url` VARCHAR(255) DEFAULT NULL,
+  `meta_title` VARCHAR(255) DEFAULT NULL,
+  `meta_description` TEXT DEFAULT NULL,
+  `meta_keywords` TEXT DEFAULT NULL,
+  `robots_txt` MEDIUMTEXT DEFAULT NULL,
+  `ads_txt` MEDIUMTEXT DEFAULT NULL,
   `company_tagline` VARCHAR(255) DEFAULT NULL,
   `company_tagline_en` VARCHAR(255) DEFAULT NULL,
   `hero_badge` VARCHAR(150) DEFAULT 'Infrastruktur Konektivitas & Digital Terdepan',
@@ -60,8 +67,7 @@ CREATE TABLE `site_settings` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 3. Tabel Business Pillars (Bilingual ID/EN)
-DROP TABLE IF EXISTS `business_pillars`;
-CREATE TABLE `business_pillars` (
+CREATE TABLE IF NOT EXISTS `business_pillars` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
   `title` VARCHAR(150) NOT NULL,
   `title_en` VARCHAR(150) DEFAULT NULL,
@@ -81,8 +87,7 @@ CREATE TABLE `business_pillars` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 4. Tabel Corporate Reports & Announcements (Bilingual ID/EN)
-DROP TABLE IF EXISTS `corporate_reports`;
-CREATE TABLE `corporate_reports` (
+CREATE TABLE IF NOT EXISTS `corporate_reports` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
   `title` VARCHAR(200) NOT NULL,
   `title_en` VARCHAR(200) DEFAULT NULL,
@@ -99,8 +104,7 @@ CREATE TABLE `corporate_reports` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 5. Tabel Media & Activities (News & Press Releases - Bilingual ID/EN)
-DROP TABLE IF EXISTS `articles`;
-CREATE TABLE `articles` (
+CREATE TABLE IF NOT EXISTS `articles` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
   `title` VARCHAR(255) NOT NULL,
   `title_en` VARCHAR(255) DEFAULT NULL,
@@ -138,8 +142,7 @@ CREATE TABLE IF NOT EXISTS `leads` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 7. Tabel Hero Slides (Full-Bleed Auto-Slide Hero Section - Bilingual ID/EN)
-DROP TABLE IF EXISTS `hero_slides`;
-CREATE TABLE `hero_slides` (
+CREATE TABLE IF NOT EXISTS `hero_slides` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
   `badge` VARCHAR(150) DEFAULT NULL,
   `badge_en` VARCHAR(150) DEFAULT NULL,
@@ -158,8 +161,7 @@ CREATE TABLE `hero_slides` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 8. Tabel Coverage Points (Operational & Coverage Area - Bilingual ID/EN)
-DROP TABLE IF EXISTS `coverage_points`;
-CREATE TABLE `coverage_points` (
+CREATE TABLE IF NOT EXISTS `coverage_points` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
   `city_name` VARCHAR(120) NOT NULL,
   `province` VARCHAR(120) NOT NULL,
@@ -172,6 +174,19 @@ CREATE TABLE `coverage_points` (
   `description_en` TEXT DEFAULT NULL,
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 9. Partners, content providers, and clients with ordered logo display
+CREATE TABLE IF NOT EXISTS `partners` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `name` VARCHAR(180) NOT NULL,
+  `type` ENUM('partner', 'content', 'client') NOT NULL DEFAULT 'partner',
+  `logo_url` VARCHAR(255) NOT NULL,
+  `sort_order` INT NOT NULL DEFAULT 0,
+  `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX `idx_partners_display` (`is_active`, `sort_order`, `id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================================================

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Plus, Pencil, Trash2, MapPin, X, Save } from 'lucide-react';
 import { coverageApi } from '../../services/api';
+import { confirmDelete, notifyCmsChange } from '../../utils/cmsAlerts';
 
 const PROVINCE_SUGGESTIONS = [
   'Aceh',
@@ -118,20 +119,22 @@ const AdminCoveragePage = () => {
       }
       setModalOpen(false);
       await loadPoints();
+      notifyCmsChange('success', editingId ? 'Titik cakupan berhasil diperbarui.' : 'Titik cakupan berhasil ditambahkan.');
     } catch (err) {
-      alert(err.response?.data?.message || 'Gagal menyimpan titik koordinat cakupan.');
+      notifyCmsChange('error', err.response?.data?.message || 'Gagal menyimpan titik koordinat cakupan.');
     } finally {
       setSaving(false);
     }
   };
 
   const handleDelete = async (id, city) => {
-    if (!window.confirm(`Hapus titik cakupan kota "${city}" dari peta Indonesia?`)) return;
+    if (!(await confirmDelete('titik cakupan', `Titik kota "${city}" akan dihapus dari peta.`))) return;
     try {
       await coverageApi.remove(id);
       await loadPoints();
+      notifyCmsChange('success', 'Titik cakupan berhasil dihapus.');
     } catch (err) {
-      alert(err.response?.data?.message || 'Gagal menghapus titik cakupan.');
+      notifyCmsChange('error', err.response?.data?.message || 'Gagal menghapus titik cakupan.');
     }
   };
 

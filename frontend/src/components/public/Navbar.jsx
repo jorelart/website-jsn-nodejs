@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState, useEffect, useRef } from "react";
+import Link from "./LocalizedLink";
 import {
   Menu,
   X,
@@ -12,19 +12,21 @@ import {
   ArrowRight,
   Sparkles,
   Phone,
-  Mail
-} from 'lucide-react';
-import { DynamicIcon } from '../../utils/iconMap';
-import { resolveAssetUrl } from '../../services/api';
+  Mail,
+} from "lucide-react";
+import { DynamicIcon } from "../../utils/iconMap";
+import { resolveAssetUrl } from "../../services/api";
+import { useLanguage } from "../../context/LanguageContext";
+import LanguageSwitcher from "./LanguageSwitcher";
 
-const formatShortDate = (dateStr) => {
-  if (!dateStr) return '';
+const formatShortDate = (dateStr, lang = "id") => {
+  if (!dateStr) return "";
   const d = new Date(dateStr);
   if (Number.isNaN(d.getTime())) return dateStr;
-  return d.toLocaleDateString('id-ID', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric'
+  return d.toLocaleDateString(lang === "en" ? "en-US" : "id-ID", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
   });
 };
 
@@ -33,8 +35,9 @@ const Navbar = ({
   services = [],
   reports = [],
   articles = [],
-  onOpenContactModal
+  onOpenContactModal,
 }) => {
+  const { t, lang, pick } = useLanguage();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeMega, setActiveMega] = useState(null); // 'business' | 'investor' | 'media' | null
@@ -43,8 +46,8 @@ const Navbar = ({
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 16);
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   const handleMouseEnterMega = (menuKey) => {
@@ -67,10 +70,11 @@ const Navbar = ({
     setMobileExpanded(null);
   };
 
-  const companyName = settings?.company_name || 'PT JSN Telekomunikasi Tbk';
-  const shortBrand = companyName.replace(/^PT\s+/i, '').split(' ')[0] || 'JSN';
-  const contactPhone = settings?.footer_phone || '+62 21 5088 9900';
-  const contactEmail = settings?.footer_email || 'corporate.secretary@jsn.co.id';
+  const companyName = settings?.company_name || "PT JSN Telekomunikasi Tbk";
+  const shortBrand = companyName.replace(/^PT\s+/i, "").split(" ")[0] || "JSN";
+  const contactPhone = settings?.footer_phone || "+62 21 5088 9900";
+  const contactEmail =
+    settings?.footer_email || "corporate.secretary@jsn.co.id";
 
   const latestMegaArticles = articles.slice(0, 4);
   const latestMegaReports = reports.slice(0, 3);
@@ -80,12 +84,12 @@ const Navbar = ({
       onMouseLeave={handleMouseLeaveMega}
       className={`sticky top-0 z-40 w-full transition-all duration-300 ${
         scrolled
-          ? 'bg-white/95 backdrop-blur-md shadow-md border-b border-gray-100'
-          : 'bg-white border-b border-gray-100'
+          ? "bg-white/95 backdrop-blur-md shadow-md border-b border-gray-100"
+          : "bg-white border-b border-gray-100"
       }`}
     >
       {/* Top Corporate Bar (No IDX Ticker — Clean Corporate Contact & CMS Portal Link) */}
-      <div className="bg-brand-gradient text-white text-xs">
+      {/* <div className="bg-brand-gradient text-white text-xs">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-2 sm:px-6 lg:px-8">
           <div className="flex items-center gap-4">
             <a
@@ -115,25 +119,31 @@ const Navbar = ({
               className="inline-flex items-center gap-1 text-white/95 hover:text-white transition font-semibold"
             >
               <Lock className="h-3 w-3" />
-              <span>CMS Portal</span>
+            <span>{t('navAdmin')} Portal</span>
             </Link>
           </div>
         </div>
-      </div>
+      </div> */}
 
       {/* Main Sticky Navigation Bar */}
       <div className="relative mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
         {/* Brand Logo */}
-        <Link to="/" onClick={closeAllMenus} className="flex items-center gap-3 group">
-          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-gradient text-white font-extrabold text-lg shadow-brand transition-transform group-hover:scale-105">
-            {shortBrand.slice(0, 3).toUpperCase()}
-          </div>
+        <Link
+          to="/"
+          onClick={closeAllMenus}
+          className="flex items-center gap-3 group"
+        >
+          {settings?.logo_dark_url ? (
+            <img src={resolveAssetUrl(settings.logo_dark_url)} alt={companyName} className="h-10 max-w-40 object-contain transition-transform group-hover:scale-[1.02]" />
+          ) : (
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-gradient text-white font-extrabold text-lg shadow-brand transition-transform group-hover:scale-105">
+              {shortBrand.slice(0, 3).toUpperCase()}
+            </div>
+          )}
           <div className="leading-tight">
-            <span className="block text-base sm:text-lg font-extrabold tracking-tight text-gray-900">
-              {companyName}
-            </span>
+            <span className="sr-only">{companyName}</span>
             <span className="block text-[11px] font-medium text-gray-500">
-              Digital &amp; Fiber Infrastructure
+              {t("navSubBrand")}
             </span>
           </div>
         </Link>
@@ -145,7 +155,7 @@ const Navbar = ({
             onMouseEnter={() => setActiveMega(null)}
             className="text-sm font-semibold text-gray-700 transition-colors hover:text-[#1b5ca2] py-2"
           >
-            Home
+            {t("navHome")}
           </Link>
 
           <Link
@@ -153,25 +163,27 @@ const Navbar = ({
             onMouseEnter={() => setActiveMega(null)}
             className="text-sm font-semibold text-gray-700 transition-colors hover:text-[#1b5ca2] py-2"
           >
-            About
+            {t("navAbout")}
           </Link>
 
           {/* BUSINESS MEGA MENU TRIGGER */}
           <div
-            onMouseEnter={() => handleMouseEnterMega('business')}
+            onMouseEnter={() => handleMouseEnterMega("business")}
             className="relative py-2"
           >
             <Link
               to="/#business"
               onClick={closeAllMenus}
               className={`inline-flex items-center gap-1 text-sm font-semibold transition-colors ${
-                activeMega === 'business' ? 'text-[#1b5ca2]' : 'text-gray-700 hover:text-[#1b5ca2]'
+                activeMega === "business"
+                  ? "text-[#1b5ca2]"
+                  : "text-gray-700 hover:text-[#1b5ca2]"
               }`}
             >
-              <span>Business</span>
+              <span>{t("navBusiness")}</span>
               <ChevronDown
                 className={`h-4 w-4 transition-transform duration-200 ${
-                  activeMega === 'business' ? 'rotate-180 text-[#227fc0]' : ''
+                  activeMega === "business" ? "rotate-180 text-[#227fc0]" : ""
                 }`}
               />
             </Link>
@@ -179,20 +191,22 @@ const Navbar = ({
 
           {/* INVESTOR MEGA MENU TRIGGER */}
           <div
-            onMouseEnter={() => handleMouseEnterMega('investor')}
+            onMouseEnter={() => handleMouseEnterMega("investor")}
             className="relative py-2"
           >
             <Link
               to="/#investor"
               onClick={closeAllMenus}
               className={`inline-flex items-center gap-1 text-sm font-semibold transition-colors ${
-                activeMega === 'investor' ? 'text-[#1b5ca2]' : 'text-gray-700 hover:text-[#1b5ca2]'
+                activeMega === "investor"
+                  ? "text-[#1b5ca2]"
+                  : "text-gray-700 hover:text-[#1b5ca2]"
               }`}
             >
-              <span>Investor</span>
+              <span>{t("navInvestor")}</span>
               <ChevronDown
                 className={`h-4 w-4 transition-transform duration-200 ${
-                  activeMega === 'investor' ? 'rotate-180 text-[#227fc0]' : ''
+                  activeMega === "investor" ? "rotate-180 text-[#227fc0]" : ""
                 }`}
               />
             </Link>
@@ -208,20 +222,22 @@ const Navbar = ({
 
           {/* MEDIA MEGA MENU TRIGGER */}
           <div
-            onMouseEnter={() => handleMouseEnterMega('media')}
+            onMouseEnter={() => handleMouseEnterMega("media")}
             className="relative py-2"
           >
             <Link
               to="/news"
               onClick={closeAllMenus}
               className={`inline-flex items-center gap-1 text-sm font-semibold transition-colors ${
-                activeMega === 'media' ? 'text-[#1b5ca2]' : 'text-gray-700 hover:text-[#1b5ca2]'
+                activeMega === "media"
+                  ? "text-[#1b5ca2]"
+                  : "text-gray-700 hover:text-[#1b5ca2]"
               }`}
             >
-              <span>Media</span>
+              <span>{t("navMedia")}</span>
               <ChevronDown
                 className={`h-4 w-4 transition-transform duration-200 ${
-                  activeMega === 'media' ? 'rotate-180 text-[#227fc0]' : ''
+                  activeMega === "media" ? "rotate-180 text-[#227fc0]" : ""
                 }`}
               />
             </Link>
@@ -230,6 +246,7 @@ const Navbar = ({
 
         {/* Desktop CTA */}
         <div className="hidden lg:flex items-center gap-3">
+          <LanguageSwitcher />
           <button
             type="button"
             onClick={() => {
@@ -238,7 +255,7 @@ const Navbar = ({
             }}
             className="btn-primary text-sm px-6 py-2.5"
           >
-            <span>Contact Us</span>
+            <span>{t("navContact")}</span>
             <ArrowUpRight className="h-4 w-4" />
           </button>
         </div>
@@ -250,7 +267,11 @@ const Navbar = ({
           className="inline-flex items-center justify-center rounded-xl border border-gray-200 p-2.5 text-gray-700 hover:bg-gray-50 lg:hidden"
           aria-label="Toggle Menu"
         >
-          {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          {mobileOpen ? (
+            <X className="h-5 w-5" />
+          ) : (
+            <Menu className="h-5 w-5" />
+          )}
         </button>
       </div>
 
@@ -265,7 +286,7 @@ const Navbar = ({
         >
           <div className="mx-auto max-w-7xl rounded-2xl border border-gray-100 bg-white p-7 shadow-2xl">
             {/* 1. BUSINESS MEGA MENU */}
-            {activeMega === 'business' && (
+            {activeMega === "business" && (
               <div className="grid grid-cols-12 gap-8 items-stretch">
                 <div className="col-span-4 flex flex-col justify-between rounded-2xl bg-brand-gradient p-6 text-white shadow-brand">
                   <div>
@@ -277,7 +298,8 @@ const Navbar = ({
                       End-to-End Connectivity &amp; ICT Infrastructure
                     </h3>
                     <p className="mt-2 text-xs leading-relaxed text-white/85">
-                      Solusi jaringan fiber optik dedicated, broadband komersial, dan distribusi media 4K untuk skala nasional.
+                      Solusi jaringan fiber optik dedicated, broadband
+                      komersial, dan distribusi media 4K untuk skala nasional.
                     </p>
                   </div>
                   <div className="mt-6 pt-4 border-t border-white/20 flex items-center justify-between">
@@ -315,10 +337,10 @@ const Navbar = ({
                           <DynamicIcon name={pillar.icon} className="h-5 w-5" />
                         </div>
                         <h4 className="mt-4 text-base font-extrabold text-gray-900 group-hover:text-[#1b5ca2] transition-colors">
-                          {pillar.title}
+                          {pick(pillar, "title")}
                         </h4>
                         <p className="mt-1.5 text-xs leading-relaxed text-gray-600 line-clamp-3">
-                          {pillar.short_description}
+                          {pick(pillar, "short_description")}
                         </p>
                       </div>
                       <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-gray-900 group-hover:text-[#1b5ca2]">
@@ -332,7 +354,7 @@ const Navbar = ({
             )}
 
             {/* 2. INVESTOR MEGA MENU */}
-            {activeMega === 'investor' && (
+            {activeMega === "investor" && (
               <div className="grid grid-cols-12 gap-8 items-stretch">
                 <div className="col-span-4 flex flex-col justify-between rounded-2xl bg-brand-50/80 border border-brand-200/70 p-6">
                   <div>
@@ -343,7 +365,9 @@ const Navbar = ({
                       Transparency &amp; Corporate Reports
                     </h3>
                     <p className="mt-2 text-xs leading-relaxed text-gray-600">
-                      Unduh laporan tahunan, laporan keuangan konsolidasian, serta laporan keberlanjutan (ESG) resmi perseroan dalam format PDF.
+                      Unduh laporan tahunan, laporan keuangan konsolidasian,
+                      serta laporan keberlanjutan (ESG) resmi perseroan dalam
+                      format PDF.
                     </p>
                   </div>
 
@@ -394,7 +418,7 @@ const Navbar = ({
                             {rep.category}
                           </span>
                           <h5 className="mt-1 text-sm font-bold text-gray-900 line-clamp-2 group-hover:text-[#1b5ca2]">
-                            {rep.title}
+                            {pick(rep, "title")}
                           </h5>
                           {rep.description && (
                             <p className="mt-1.5 text-xs text-gray-500 line-clamp-2">
@@ -404,7 +428,7 @@ const Navbar = ({
                         </div>
 
                         <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between text-[11px] font-bold text-gray-700">
-                          <span>PDF • {rep.file_size || '2.4 MB'}</span>
+                          <span>PDF • {rep.file_size || "2.4 MB"}</span>
                           <span className="inline-flex items-center gap-1 text-[#1b5ca2]">
                             <Download className="h-3.5 w-3.5" />
                             Download
@@ -418,7 +442,7 @@ const Navbar = ({
             )}
 
             {/* 3. MEDIA MEGA MENU (DYNAMIC ARTICLES FROM /api/articles) */}
-            {activeMega === 'media' && (
+            {activeMega === "media" && (
               <div className="space-y-5">
                 <div className="flex items-center justify-between border-b border-gray-100 pb-4">
                   <div>
@@ -449,7 +473,7 @@ const Navbar = ({
                     {latestMegaArticles.map((art) => {
                       const thumb =
                         resolveAssetUrl(art.thumbnail_url) ||
-                        'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=600&q=80';
+                        "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=600&q=80";
 
                       return (
                         <Link
@@ -472,10 +496,12 @@ const Navbar = ({
                             <div>
                               <div className="flex items-center gap-1.5 text-[11px] font-semibold text-gray-400">
                                 <Calendar className="h-3 w-3 text-[#227fc0]" />
-                                <span>{formatShortDate(art.published_at)}</span>
+                                <span>
+                                  {formatShortDate(art.published_at, lang)}
+                                </span>
                               </div>
                               <h4 className="mt-1.5 text-xs sm:text-sm font-bold text-gray-900 line-clamp-2 leading-snug group-hover:text-[#1b5ca2] transition-colors">
-                                {art.title}
+                                {pick(art, "title")}
                               </h4>
                             </div>
                             <span className="mt-3 inline-flex items-center gap-1 text-[11px] font-extrabold text-[#1b5ca2]">
@@ -500,12 +526,15 @@ const Navbar = ({
       {mobileOpen && (
         <div className="border-t border-gray-100 bg-white px-4 pt-3 pb-6 shadow-xl lg:hidden max-h-[82vh] overflow-y-auto">
           <div className="flex flex-col space-y-1.5">
+            <div className="flex justify-end px-3 pb-2">
+              <LanguageSwitcher />
+            </div>
             <Link
               to="/"
               onClick={closeAllMenus}
               className="rounded-xl px-4 py-2.5 text-sm font-bold text-gray-800 hover:bg-brand-50"
             >
-              Home
+              {t("navHome")}
             </Link>
 
             <Link
@@ -513,7 +542,7 @@ const Navbar = ({
               onClick={closeAllMenus}
               className="rounded-xl px-4 py-2.5 text-sm font-bold text-gray-800 hover:bg-brand-50"
             >
-              About
+              {t("navAbout")}
             </Link>
 
             {/* Mobile Business Accordion */}
@@ -521,18 +550,22 @@ const Navbar = ({
               <button
                 type="button"
                 onClick={() =>
-                  setMobileExpanded(mobileExpanded === 'business' ? null : 'business')
+                  setMobileExpanded(
+                    mobileExpanded === "business" ? null : "business",
+                  )
                 }
                 className="flex w-full items-center justify-between rounded-xl px-4 py-2.5 text-sm font-bold text-gray-800 hover:bg-brand-50"
               >
-                <span>Business</span>
+                <span>{t("navBusiness")}</span>
                 <ChevronDown
                   className={`h-4 w-4 transition-transform ${
-                    mobileExpanded === 'business' ? 'rotate-180 text-[#1b5ca2]' : ''
+                    mobileExpanded === "business"
+                      ? "rotate-180 text-[#1b5ca2]"
+                      : ""
                   }`}
                 />
               </button>
-              {mobileExpanded === 'business' && (
+              {mobileExpanded === "business" && (
                 <div className="mt-1 ml-4 space-y-2 border-l-2 border-[#227fc0] pl-3 py-1">
                   {services.map((pillar) => (
                     <Link
@@ -545,9 +578,11 @@ const Navbar = ({
                         <DynamicIcon name={pillar.icon} className="h-4 w-4" />
                       </div>
                       <div>
-                        <p className="text-xs font-extrabold text-gray-900">{pillar.title}</p>
+                        <p className="text-xs font-extrabold text-gray-900">
+                          {pick(pillar, "title")}
+                        </p>
                         <p className="text-[11px] text-gray-500 line-clamp-1">
-                          {pillar.short_description}
+                          {pick(pillar, "short_description")}
                         </p>
                       </div>
                     </Link>
@@ -561,18 +596,22 @@ const Navbar = ({
               <button
                 type="button"
                 onClick={() =>
-                  setMobileExpanded(mobileExpanded === 'investor' ? null : 'investor')
+                  setMobileExpanded(
+                    mobileExpanded === "investor" ? null : "investor",
+                  )
                 }
                 className="flex w-full items-center justify-between rounded-xl px-4 py-2.5 text-sm font-bold text-gray-800 hover:bg-brand-50"
               >
-                <span>Investor</span>
+                <span>{t("navInvestor")}</span>
                 <ChevronDown
                   className={`h-4 w-4 transition-transform ${
-                    mobileExpanded === 'investor' ? 'rotate-180 text-[#1b5ca2]' : ''
+                    mobileExpanded === "investor"
+                      ? "rotate-180 text-[#1b5ca2]"
+                      : ""
                   }`}
                 />
               </button>
-              {mobileExpanded === 'investor' && (
+              {mobileExpanded === "investor" && (
                 <div className="mt-1 ml-4 space-y-2 border-l-2 border-[#227fc0] pl-3 py-1">
                   {latestMegaReports.map((rep) => (
                     <a
@@ -586,7 +625,9 @@ const Navbar = ({
                       <span className="text-[10px] font-bold uppercase text-[#227fc0]">
                         {rep.category} • FY {rep.year}
                       </span>
-                      <p className="text-xs font-bold text-gray-900 line-clamp-1">{rep.title}</p>
+                      <p className="text-xs font-bold text-gray-900 line-clamp-1">
+                        {pick(rep, "title")}
+                      </p>
                     </a>
                   ))}
                   <Link
@@ -605,24 +646,28 @@ const Navbar = ({
               onClick={closeAllMenus}
               className="rounded-xl px-4 py-2.5 text-sm font-bold text-gray-800 hover:bg-brand-50"
             >
-              Coverage Area
+              {t("navCoverage")}
             </Link>
 
             {/* Mobile Media Accordion */}
             <div>
               <button
                 type="button"
-                onClick={() => setMobileExpanded(mobileExpanded === 'media' ? null : 'media')}
+                onClick={() =>
+                  setMobileExpanded(mobileExpanded === "media" ? null : "media")
+                }
                 className="flex w-full items-center justify-between rounded-xl px-4 py-2.5 text-sm font-bold text-gray-800 hover:bg-brand-50"
               >
-                <span>Media</span>
+                <span>{t("navMedia")}</span>
                 <ChevronDown
                   className={`h-4 w-4 transition-transform ${
-                    mobileExpanded === 'media' ? 'rotate-180 text-[#1b5ca2]' : ''
+                    mobileExpanded === "media"
+                      ? "rotate-180 text-[#1b5ca2]"
+                      : ""
                   }`}
                 />
               </button>
-              {mobileExpanded === 'media' && (
+              {mobileExpanded === "media" && (
                 <div className="mt-1 ml-4 space-y-2.5 border-l-2 border-[#227fc0] pl-3 py-2">
                   {latestMegaArticles.map((art) => (
                     <Link
@@ -634,16 +679,19 @@ const Navbar = ({
                       <img
                         src={
                           resolveAssetUrl(art.thumbnail_url) ||
-                          'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=300&q=80'
+                          "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=300&q=80"
                         }
                         alt={art.title}
                         className="h-12 w-16 shrink-0 rounded-lg object-cover bg-gray-100"
                       />
                       <div className="min-w-0">
                         <span className="text-[10px] font-bold text-[#227fc0]">
-                          {art.category} • {formatShortDate(art.published_at)}
+                          {art.category} •{" "}
+                          {formatShortDate(art.published_at, lang)}
                         </span>
-                        <p className="text-xs font-bold text-gray-900 line-clamp-2">{art.title}</p>
+                        <p className="text-xs font-bold text-gray-900 line-clamp-2">
+                          {pick(art, "title")}
+                        </p>
                       </div>
                     </Link>
                   ))}
@@ -668,7 +716,7 @@ const Navbar = ({
                 }}
                 className="btn-primary w-full"
               >
-                <span>Contact Us</span>
+                <span>{t("navContact")}</span>
                 <ArrowUpRight className="h-4 w-4" />
               </button>
             </div>

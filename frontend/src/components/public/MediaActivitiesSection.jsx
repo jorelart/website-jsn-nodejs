@@ -1,7 +1,8 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import Link from './LocalizedLink';
 import { Calendar, ArrowRight, Newspaper } from 'lucide-react';
 import { resolveAssetUrl } from '../../services/api';
+import { useLanguage } from '../../context/LanguageContext';
 
 const formatDate = (dateStr) => {
   if (!dateStr) return '';
@@ -15,6 +16,7 @@ const formatDate = (dateStr) => {
 };
 
 const MediaActivitiesSection = ({ articles, onOpenArticle }) => {
+  const { t } = useLanguage();
   const latestFour = articles.slice(0, 4);
 
   return (
@@ -24,13 +26,13 @@ const MediaActivitiesSection = ({ articles, onOpenArticle }) => {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-2xl space-y-3">
             <span className="inline-block rounded-full bg-brand-100 px-4 py-1 text-xs font-bold uppercase tracking-wider text-[#1b5ca2]">
-              Media &amp; Activities
+              {t('mediaBadge')}
             </span>
             <h2 className="text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl">
-              Latest News &amp; Press Releases
+              {t('mediaTitle')}
             </h2>
             <p className="text-base text-gray-600">
-              Ikuti perkembangan ekspansi infrastruktur jaringan, peluncuran inovasi layanan korporasi, serta inisiatif keberlanjutan terbaru kami.
+              {t('mediaSubtitle')}
             </p>
           </div>
 
@@ -38,7 +40,7 @@ const MediaActivitiesSection = ({ articles, onOpenArticle }) => {
             to="/news"
             className="btn-outline-dark self-start sm:self-auto text-xs sm:text-sm px-5 py-2.5"
           >
-            <span>View All Press Releases</span>
+            <span>{t('mediaViewAll')}</span>
             <ArrowRight className="h-4 w-4 text-[#227fc0]" />
           </Link>
         </div>
@@ -47,7 +49,7 @@ const MediaActivitiesSection = ({ articles, onOpenArticle }) => {
         {latestFour.length === 0 ? (
           <div className="mt-12 rounded-2xl border border-dashed border-gray-200 bg-white p-12 text-center text-gray-500">
             <Newspaper className="mx-auto h-10 w-10 text-gray-400 mb-3" />
-            <p className="font-semibold">Belum ada artikel berita yang dipublikasikan.</p>
+            <p className="font-semibold">{t('mediaEmpty')}</p>
           </div>
         ) : (
           <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">

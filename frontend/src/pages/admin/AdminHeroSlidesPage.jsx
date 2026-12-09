@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Plus, Pencil, Trash2, Upload, X, Save, Image as ImageIcon } from 'lucide-react';
 import { heroSlidesApi, resolveAssetUrl } from '../../services/api';
+import { confirmDelete, notifyCmsChange } from '../../utils/cmsAlerts';
 
 const EMPTY_SLIDE = {
   badge: 'NEXT-GEN FIBER INFRASTRUCTURE',
@@ -64,7 +65,7 @@ const AdminHeroSlidesPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!imageFile && !form.image_url.trim()) {
-      alert('Silakan unggah gambar background hero atau isi URL gambar.');
+      notifyCmsChange('warning', 'Silakan unggah gambar background hero atau isi URL gambar.');
       return;
     }
 
@@ -92,20 +93,22 @@ const AdminHeroSlidesPage = () => {
 
       setModalOpen(false);
       await loadSlides();
+      notifyCmsChange('success', editingId ? 'Slide hero berhasil diperbarui.' : 'Slide hero berhasil ditambahkan.');
     } catch (err) {
-      alert(err.response?.data?.message || 'Gagal menyimpan slide hero.');
+      notifyCmsChange('error', err.response?.data?.message || 'Gagal menyimpan slide hero.');
     } finally {
       setSaving(false);
     }
   };
 
   const handleDelete = async (id, title) => {
-    if (!window.confirm(`Hapus slide hero "${title}"?`)) return;
+    if (!(await confirmDelete('slide hero', `Slide "${title}" akan dihapus permanen.`))) return;
     try {
       await heroSlidesApi.remove(id);
       await loadSlides();
+      notifyCmsChange('success', 'Slide hero berhasil dihapus.');
     } catch (err) {
-      alert(err.response?.data?.message || 'Gagal menghapus slide hero.');
+      notifyCmsChange('error', err.response?.data?.message || 'Gagal menghapus slide hero.');
     }
   };
 

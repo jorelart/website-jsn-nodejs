@@ -11,6 +11,7 @@ import {
   ArrowUpRight,
   Radio
 } from 'lucide-react';
+import { useLanguage } from '../../context/LanguageContext';
 
 const normalizeProvinceName = (prov = '') => {
   const clean = prov.trim().toLowerCase();
@@ -36,6 +37,7 @@ const STATUS_STYLE = {
 };
 
 const CoverageAreaSection = ({ points = [], onInquireCity }) => {
+  const { t } = useLanguage();
   const chartDivRef = useRef(null);
   const [selectedPoint, setSelectedPoint] = useState(null);
 
@@ -218,13 +220,13 @@ const CoverageAreaSection = ({ points = [], onInquireCity }) => {
           <div className="max-w-2xl space-y-3">
             <span className="inline-flex items-center gap-2 rounded-full bg-brand-100 px-4 py-1 text-xs font-extrabold uppercase tracking-wider text-[#1b5ca2]">
               <Radio className="h-3.5 w-3.5 text-[#227fc0] animate-pulse" />
-              <span>OPERATIONAL &amp; COVERAGE AREA</span>
+              <span>{t('coverageBadge')}</span>
             </span>
             <h2 className="text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl">
-              Nationwide Fiber Backbone &amp; POP Distribution
+              {t('coverageTitle')}
             </h2>
             <p className="text-base text-gray-600">
-              Jelajahi titik Point of Presence (POP), jaringan Metro-Ethernet, dan sebaran homepass aktif kami di berbagai koridor ekonomi utama Indonesia.
+              {t('coverageSubtitle')}
             </p>
           </div>
 
@@ -232,11 +234,11 @@ const CoverageAreaSection = ({ points = [], onInquireCity }) => {
           <div className="flex flex-wrap items-center gap-4 text-xs font-bold text-gray-600">
             <span className="inline-flex items-center gap-2">
               <span className="h-3 w-3 rounded-full bg-[#1b5ca2] ring-2 ring-[#227fc0]/40" />
-              Active POP / Metro Node
+              {t('coverageLegendPop')}
             </span>
             <span className="inline-flex items-center gap-2">
               <span className="h-3 w-3 rounded bg-brand-200 border border-brand-300" />
-              Covered Province
+              {t('coverageLegendProv')}
             </span>
           </div>
         </div>
@@ -254,7 +256,7 @@ const CoverageAreaSection = ({ points = [], onInquireCity }) => {
             {points.length > 0 && (
               <div className="mt-4 pt-3 border-t border-gray-200/70 flex items-center gap-2 overflow-x-auto pb-1">
                 <span className="text-[11px] font-extrabold uppercase tracking-wider text-gray-400 shrink-0 mr-1">
-                  POP Nodes:
+                  {t('coverageNodesLabel')}
                 </span>
                 {points.map((pt) => {
                   const isSelected = selectedPoint?.id === pt.id;
@@ -308,7 +310,7 @@ const CoverageAreaSection = ({ points = [], onInquireCity }) => {
                     <div className="rounded-xl bg-white/10 backdrop-blur-sm border border-white/15 p-4">
                       <div className="flex items-center gap-2 text-xs font-semibold text-sky-100">
                         <Home className="h-4 w-4 text-sky-200" />
-                        <span>FTTH &amp; Commercial Homepasses</span>
+                        <span>{t('coverageHomepasses')}</span>
                       </div>
                       <p className="mt-1.5 text-2xl font-extrabold text-white">
                         {selectedPoint.homepasses}
@@ -318,7 +320,7 @@ const CoverageAreaSection = ({ points = [], onInquireCity }) => {
                     <div className="rounded-xl bg-white/10 backdrop-blur-sm border border-white/15 p-4">
                       <div className="flex items-center gap-2 text-xs font-semibold text-sky-100">
                         <Network className="h-4 w-4 text-sky-200" />
-                        <span>Backbone Capacity &amp; Ring</span>
+                        <span>{t('coverageBackbone')}</span>
                       </div>
                       <p className="mt-1.5 text-base font-extrabold text-white">
                         {selectedPoint.backbone_capacity || '400 Gbps DWDM Ring'}
@@ -329,7 +331,7 @@ const CoverageAreaSection = ({ points = [], onInquireCity }) => {
                   {selectedPoint.description && (
                     <div className="space-y-1.5">
                       <span className="text-[11px] font-bold uppercase tracking-wider text-sky-200">
-                        Regional Infrastructure Profile
+                        {t('coverageProfile')}
                       </span>
                       <p className="text-xs sm:text-sm leading-relaxed text-white/90">
                         {selectedPoint.description}
@@ -352,14 +354,14 @@ const CoverageAreaSection = ({ points = [], onInquireCity }) => {
                     onClick={() => onInquireCity && onInquireCity('Enterprise')}
                     className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-white py-3 px-6 text-xs sm:text-sm font-extrabold text-[#1b5ca2] shadow-lg transition hover:bg-brand-50 hover:-translate-y-0.5"
                   >
-                    <span>Request Connectivity in {selectedPoint.city_name}</span>
+                    <span>{t('coverageCtaPrefix')} {selectedPoint.city_name}</span>
                     <ArrowUpRight className="h-4 w-4" />
                   </button>
                 </div>
               </div>
             ) : (
               <div className="h-full rounded-2xl border border-dashed border-gray-200 p-8 flex items-center justify-center text-center text-sm text-gray-500">
-                Pilih titik kota pada peta untuk melihat kapasitas jaringan regional.
+                {t('coverageEmpty')}
               </div>
             )}
           </div>

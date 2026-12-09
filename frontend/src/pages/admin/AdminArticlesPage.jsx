@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Plus, Pencil, Trash2, X, Upload, Save } from 'lucide-react';
 import { articlesApi, resolveAssetUrl } from '../../services/api';
+import { confirmDelete, notifyCmsChange } from '../../utils/cmsAlerts';
 
 const EMPTY_ARTICLE = {
   title: '',
@@ -94,20 +95,22 @@ const AdminArticlesPage = () => {
 
       setModalOpen(false);
       await loadArticles();
+      notifyCmsChange('success', editingId ? 'Artikel berhasil diperbarui.' : 'Artikel berhasil ditambahkan.');
     } catch (err) {
-      alert(err.response?.data?.message || 'Gagal menyimpan artikel.');
+      notifyCmsChange('error', err.response?.data?.message || 'Gagal menyimpan artikel.');
     } finally {
       setSaving(false);
     }
   };
 
   const handleDelete = async (id, title) => {
-    if (!window.confirm(`Hapus artikel "${title}"?`)) return;
+    if (!(await confirmDelete('artikel', `Artikel "${title}" akan dihapus permanen.`))) return;
     try {
       await articlesApi.remove(id);
       await loadArticles();
+      notifyCmsChange('success', 'Artikel berhasil dihapus.');
     } catch (err) {
-      alert(err.response?.data?.message || 'Gagal menghapus artikel.');
+      notifyCmsChange('error', err.response?.data?.message || 'Gagal menghapus artikel.');
     }
   };
 

@@ -1,7 +1,8 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import Link from './LocalizedLink';
 import { ArrowRight, Globe2, Award, Cpu } from 'lucide-react';
 import { resolveAssetUrl } from '../../services/api';
+import { useLanguage } from '../../context/LanguageContext';
 
 const HIGHLIGHTS = [
   {
@@ -22,6 +23,7 @@ const HIGHLIGHTS = [
 ];
 
 const AboutSection = ({ settings }) => {
+  const { t, pick } = useLanguage();
   const companyName = settings?.company_name || 'PT JSN Telekomunikasi Tbk';
   const aboutTitle =
     settings?.about_title ||
@@ -63,15 +65,15 @@ const AboutSection = ({ settings }) => {
           <div className="relative z-10 max-w-2xl p-8 sm:p-12 lg:p-16 space-y-5 text-white">
             <span className="inline-flex items-center gap-2 rounded-full bg-white/15 backdrop-blur-md border border-white/25 px-4 py-1 text-xs font-extrabold uppercase tracking-wider text-white">
               <span className="h-2 w-2 rounded-full bg-sky-300 animate-pulse" />
-              <span>About {companyName}</span>
+              <span>{t('aboutBadgePrefix')} {companyName}</span>
             </span>
 
             <h2 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-[42px] lg:leading-[1.16]">
-              {aboutTitle}
+              {pick(settings, 'about_title') || aboutTitle}
             </h2>
 
             <p className="text-sm sm:text-base leading-relaxed text-white/90">
-              {summary}
+              {pick(settings, 'about_summary') || summary}
             </p>
 
             <div className="pt-2">
@@ -110,8 +112,8 @@ const AboutSection = ({ settings }) => {
                 <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-gradient text-white shadow-sm transition-transform group-hover:scale-105">
                   <Icon className="h-6 w-6" />
                 </div>
-                <h3 className="text-base font-bold text-gray-900">{item.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-gray-600">{item.desc}</p>
+                <h3 className="text-base font-bold text-gray-900">{t(`aboutHl${idx + 1}Title`)}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-gray-600">{t(`aboutHl${idx + 1}Desc`)}</p>
               </div>
             );
           })}

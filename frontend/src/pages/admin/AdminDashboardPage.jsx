@@ -8,7 +8,8 @@ import {
   ArrowUpRight,
   Sliders,
   GalleryHorizontalEnd,
-  MapPin
+  MapPin,
+  Handshake
 } from 'lucide-react';
 import { authApi } from '../../services/api';
 
@@ -45,7 +46,8 @@ const AdminDashboardPage = () => {
     reports: 0,
     pillars: 0,
     heroSlides: 0,
-    coveragePoints: 0
+    coveragePoints: 0,
+    partners: 0
   };
 
   const cards = [
@@ -91,6 +93,13 @@ const AdminDashboardPage = () => {
       icon: Layers,
       to: '/admin/services',
       accent: 'bg-purple-100 text-purple-700'
+    },
+    {
+      label: 'Partner & Client Logos',
+      value: counts.partners ?? 0,
+      icon: Handshake,
+      to: '/admin/partners',
+      accent: 'bg-amber-100 text-amber-700'
     }
   ];
 

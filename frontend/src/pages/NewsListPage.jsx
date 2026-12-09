@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
-import { Link, useOutletContext } from 'react-router-dom';
+import { useOutletContext } from 'react-router-dom';
+import Link from '../components/public/LocalizedLink';
 import { Calendar, ArrowRight, Newspaper, Search } from 'lucide-react';
 import { resolveAssetUrl } from '../services/api';
 

@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { ArrowUpRight, Check, X } from 'lucide-react';
 import { DynamicIcon } from '../../utils/iconMap';
+import { useLanguage } from '../../context/LanguageContext';
 
 const BusinessPillarsSection = ({ services, onSelectPillarForLead }) => {
+  const { t, pick } = useLanguage();
   const [selectedPillar, setSelectedPillar] = useState(null);
 
   return (
@@ -11,13 +13,13 @@ const BusinessPillarsSection = ({ services, onSelectPillarForLead }) => {
         {/* Section Header */}
         <div className="mx-auto max-w-3xl text-center space-y-4">
           <span className="inline-block rounded-full bg-brand-100 px-4 py-1 text-xs font-bold uppercase tracking-wider text-[#1b5ca2]">
-            Explore Our Business
+            {t('pillarsBadge')}
           </span>
           <h2 className="text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl">
-            Three Core Pillars Driving Digital Transformation
+            {t('pillarsTitle')}
           </h2>
           <p className="text-base text-gray-600">
-            Solusi konektivitas dan infrastruktur terintegrasi yang dirancang untuk memenuhi skala korporasi, pelaku usaha komersial, hingga ekosistem hiburan rumah tangga.
+            {t('pillarsSubtitle')}
           </p>
         </div>
 
@@ -38,9 +40,9 @@ const BusinessPillarsSection = ({ services, onSelectPillarForLead }) => {
                   </span>
                 </div>
 
-                <h3 className="text-2xl font-extrabold text-gray-900">{pillar.title}</h3>
+                <h3 className="text-2xl font-extrabold text-gray-900">{pick(pillar, 'title')}</h3>
                 <p className="mt-3 text-sm leading-relaxed text-gray-600">
-                  {pillar.short_description}
+                  {pick(pillar, 'short_description')}
                 </p>
 
                 {Array.isArray(pillar.features) && pillar.features.length > 0 && (
@@ -53,7 +55,7 @@ const BusinessPillarsSection = ({ services, onSelectPillarForLead }) => {
                         <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-brand-100 text-[#1b5ca2]">
                           <Check className="h-3 w-3" />
                         </span>
-                        <span>{feat}</span>
+                        <span>{pick(pillar, 'features')?.[i] || feat}</span>
                       </li>
                     ))}
                   </ul>
@@ -66,16 +68,16 @@ const BusinessPillarsSection = ({ services, onSelectPillarForLead }) => {
                   onClick={() => setSelectedPillar(pillar)}
                   className="inline-flex items-center gap-1.5 text-sm font-bold text-gray-900 group-hover:text-[#1b5ca2] transition-colors"
                 >
-                  <span>Learn More</span>
+                  <span>{t('pillarsLearnMore')}</span>
                   <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </button>
 
                 <button
                   type="button"
-                  onClick={() => onSelectPillarForLead(pillar.title)}
+                  onClick={() => onSelectPillarForLead(pick(pillar, 'title'))}
                   className="rounded-full bg-gray-100 px-3.5 py-1.5 text-xs font-bold text-gray-800 hover:bg-brand-gradient hover:text-white transition-all"
                 >
-                  Inquire Now
+                  {t('pillarsInquire')}
                 </button>
               </div>
             </div>
@@ -101,20 +103,20 @@ const BusinessPillarsSection = ({ services, onSelectPillarForLead }) => {
               </div>
               <div>
                 <span className="text-xs font-bold uppercase tracking-wider text-[#227fc0]">
-                  Business Pillar
+                  {t('pillarsModalBadge')}
                 </span>
-                <h3 className="text-2xl font-extrabold text-gray-900">{selectedPillar.title}</h3>
+                <h3 className="text-2xl font-extrabold text-gray-900">{pick(selectedPillar, 'title')}</h3>
               </div>
             </div>
 
             <p className="mt-5 text-sm leading-relaxed text-gray-600">
-              {selectedPillar.full_description || selectedPillar.short_description}
+              {pick(selectedPillar, 'full_description') || pick(selectedPillar, 'short_description')}
             </p>
 
             {Array.isArray(selectedPillar.features) && selectedPillar.features.length > 0 && (
               <div className="mt-6 rounded-2xl bg-brand-50/60 border border-brand-100 p-5">
                 <h4 className="text-xs font-bold uppercase tracking-wider text-[#1b5ca2] mb-3">
-                  Key Capabilities &amp; Solutions
+                  {t('pillarsModalCapabilities')}
                 </h4>
                 <ul className="space-y-2.5">
                   {selectedPillar.features.map((feat, idx) => (
@@ -136,7 +138,7 @@ const BusinessPillarsSection = ({ services, onSelectPillarForLead }) => {
                 onClick={() => setSelectedPillar(null)}
                 className="btn-outline-dark px-5 py-2.5 text-xs sm:text-sm"
               >
-                Close
+                {t('pillarsModalClose')}
               </button>
               <button
                 type="button"
@@ -147,7 +149,7 @@ const BusinessPillarsSection = ({ services, onSelectPillarForLead }) => {
                 }}
                 className="btn-primary px-6 py-2.5 text-xs sm:text-sm"
               >
-                <span>Register for {selectedPillar.title} Solution</span>
+                <span>{t('pillarsModalRegisterPrefix')} {selectedPillar.title} Solution</span>
                 <ArrowUpRight className="h-4 w-4" />
               </button>
             </div>

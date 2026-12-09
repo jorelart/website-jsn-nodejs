@@ -1,14 +1,15 @@
 import React, { useState, useEffect } from 'react';
-import { Save, CheckCircle2, Upload } from 'lucide-react';
+import { Save, Upload } from 'lucide-react';
 import { settingsApi, resolveAssetUrl } from '../../services/api';
+import { notifyCmsChange } from '../../utils/cmsAlerts';
 
 const AdminSettingsPage = () => {
   const [form, setForm] = useState(null);
   const [heroFile, setHeroFile] = useState(null);
   const [aboutFile, setAboutFile] = useState(null);
+  const [identityFiles, setIdentityFiles] = useState({ logo_light: null, logo_dark: null, favicon: null });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [toast, setToast] = useState('');
 
   useEffect(() => {
     const loadSettings = async () => {
@@ -32,7 +33,6 @@ const AdminSettingsPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSaving(true);
-    setToast('');
     try {
       const formData = new FormData();
       Object.entries(form).forEach(([key, val]) => {
@@ -46,15 +46,18 @@ const AdminSettingsPage = () => {
       if (aboutFile) {
         formData.append('about_image', aboutFile);
       }
+      Object.entries(identityFiles).forEach(([key, file]) => {
+        if (file) formData.append(key, file);
+      });
 
       const res = await settingsApi.update(formData);
       setForm(res.data.data);
       setHeroFile(null);
       setAboutFile(null);
-      setToast('Pengaturan situs, statistik & About Card berhasil disimpan!');
-      setTimeout(() => setToast(''), 4000);
+      setIdentityFiles({ logo_light: null, logo_dark: null, favicon: null });
+      notifyCmsChange('success', 'Pengaturan situs berhasil disimpan.');
     } catch (err) {
-      alert(err.response?.data?.message || 'Gagal menyimpan pengaturan.');
+      notifyCmsChange('error', err.response?.data?.message || 'Gagal menyimpan pengaturan.');
     } finally {
       setSaving(false);
     }
@@ -92,13 +95,6 @@ const AdminSettingsPage = () => {
         </button>
       </div>
 
-      {toast && (
-        <div className="flex items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-800">
-          <CheckCircle2 className="h-5 w-5 text-emerald-600" />
-          <span>{toast}</span>
-        </div>
-      )}
-
       {/* 1. Brand Identity */}
       <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-soft space-y-4">
         <h3 className="text-base font-extrabold text-gray-900 border-b border-gray-100 pb-3">
@@ -127,6 +123,75 @@ const AdminSettingsPage = () => {
             />
           </div>
         </div>
+
+        <div className="grid grid-cols-1 gap-4 border-t border-gray-100 pt-4 sm:grid-cols-3">
+          {[
+            { key: 'logo_light', field: 'logo_light_url', label: 'Logo terang (untuk latar gelap)' },
+            { key: 'logo_dark', field: 'logo_dark_url', label: 'Logo gelap (untuk latar terang)' },
+            { key: 'favicon', field: 'favicon_url', label: 'Favicon PNG' }
+          ].map((item) => {
+            const file = identityFiles[item.key];
+            const preview = file ? URL.createObjectURL(file) : resolveAssetUrl(form[item.field]);
+            return (
+              <div key={item.key} className="space-y-2 rounded-xl border border-gray-100 bg-gray-50/60 p-3">
+                <label className="block text-xs font-bold text-gray-700">{item.label}</label>
+                <input
+                  type="text"
+                  name={item.field}
+                  value={form[item.field] || ''}
+                  onChange={handleChange}
+                  placeholder="URL logo (opsional jika upload)"
+                  className="input-corporate py-2 text-xs"
+                />
+                <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-bold text-gray-700 hover:bg-brand-50">
+                  <Upload className="h-4 w-4 text-[#227fc0]" />
+                  <span>{file ? file.name : 'Upload PNG / gambar'}</span>
+                  <input
+                    type="file"
+                    accept={item.key === 'favicon' ? 'image/png' : 'image/png,image/jpeg,image/webp,image/gif'}
+                    className="sr-only"
+                    onChange={(event) => setIdentityFiles((previous) => ({ ...previous, [item.key]: event.target.files?.[0] || null }))}
+                  />
+                </label>
+                {preview && (
+                  <div className={`flex h-16 items-center justify-center rounded-lg p-2 ${item.key === 'logo_light' ? 'bg-gray-900' : 'bg-white'}`}>
+                    <img src={preview} alt={`${item.label} preview`} className="max-h-full max-w-full object-contain" />
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-soft space-y-4">
+        <h3 className="text-base font-extrabold text-gray-900 border-b border-gray-100 pb-3">
+          Metadata, Crawling &amp; Advertising
+        </h3>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <label className="block text-xs font-bold text-gray-700">
+            Meta title
+            <input name="meta_title" value={form.meta_title || ''} onChange={handleChange} className="input-corporate mt-1.5" maxLength={255} placeholder={form.company_name} />
+          </label>
+          <label className="block text-xs font-bold text-gray-700">
+            Meta keywords / tags
+            <input name="meta_keywords" value={form.meta_keywords || ''} onChange={handleChange} className="input-corporate mt-1.5" placeholder="telekomunikasi, fiber, connectivity" />
+          </label>
+        </div>
+        <label className="block text-xs font-bold text-gray-700">
+          Meta description
+          <textarea name="meta_description" value={form.meta_description || ''} onChange={handleChange} rows={3} maxLength={320} className="input-corporate mt-1.5" />
+        </label>
+        <label className="block text-xs font-bold text-gray-700">
+          robots.txt
+          <textarea name="robots_txt" value={form.robots_txt ?? 'User-agent: *\nAllow: /'} onChange={handleChange} rows={4} className="input-corporate mt-1.5 font-mono text-xs" placeholder="User-agent: *&#10;Allow: /" />
+          <span className="mt-1 block font-normal text-gray-500">Disajikan di /robots.txt. Kosongkan untuk aturan default.</span>
+        </label>
+        <label className="block text-xs font-bold text-gray-700">
+          ads.txt (opsional)
+          <textarea name="ads_txt" value={form.ads_txt || ''} onChange={handleChange} rows={3} className="input-corporate mt-1.5 font-mono text-xs" placeholder="google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0" />
+          <span className="mt-1 block font-normal text-gray-500">Disajikan di /ads.txt hanya jika konten diisi.</span>
+        </label>
       </div>
 
       {/* 2. Kartu Statistik Ringkas */}

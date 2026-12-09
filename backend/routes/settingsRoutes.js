@@ -9,6 +9,9 @@ router.put(
   '/',
   verifyToken,
   uploadImage.fields([
+    { name: 'logo_light', maxCount: 1 },
+    { name: 'logo_dark', maxCount: 1 },
+    { name: 'favicon', maxCount: 1 },
     { name: 'hero_image', maxCount: 1 },
     { name: 'about_image', maxCount: 1 }
   ]),

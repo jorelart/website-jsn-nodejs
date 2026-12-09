@@ -1,7 +1,6 @@
 import React from 'react';
 import { Globe } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
-
 const LanguageSwitcher = ({ className = '' }) => {
   const { lang, setLang } = useLanguage();
 

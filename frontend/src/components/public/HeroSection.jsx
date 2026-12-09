@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Link } from 'react-router-dom';
+import Link from './LocalizedLink';
 import {
   ArrowRight,
   PhoneCall,
@@ -9,10 +9,12 @@ import {
   Activity
 } from 'lucide-react';
 import { resolveAssetUrl } from '../../services/api';
+import { useLanguage } from '../../context/LanguageContext';
 
 const AUTO_SLIDE_MS = 5000;
 
 const HeroSection = ({ settings, slides = [], onOpenContactModal }) => {
+  const { t, pick } = useLanguage();
   const effectiveSlides =
     slides.length > 0
       ? slides
@@ -84,7 +86,7 @@ const HeroSection = ({ settings, slides = [], onOpenContactModal }) => {
 
   const renderPrimaryCta = (slide) => {
     const link = slide.cta_primary_link || '/#business';
-    const text = slide.cta_primary_text || 'Explore Our Business';
+    const text = pick(slide, 'cta_primary_text') || t('pillarsBadge');
     const isExternal = link.startsWith('http://') || link.startsWith('https://');
 
     if (isExternal) {
@@ -145,32 +147,33 @@ const HeroSection = ({ settings, slides = [], onOpenContactModal }) => {
               {/* Dark Corporate Blue-Slate Gradient Overlay */}
               <div className="absolute inset-0 bg-gradient-to-r from-gray-950/90 via-[#0B2748]/75 to-gray-950/25" />
               <div className="absolute inset-0 bg-gradient-to-t from-gray-950/75 via-transparent to-gray-950/20" />
+              <div className="hero-tech-grid absolute inset-0 opacity-25" aria-hidden="true" />
             </div>
           );
         })}
 
         {/* Foreground Slide Content */}
         <div className="relative z-20 mx-auto w-full max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
-          <div className="max-w-3xl space-y-6">
-            {activeSlide.badge && (
+          <div className="max-w-3xl space-y-6 lg:pl-4">
+            {pick(activeSlide, 'badge') && (
               <div className="inline-flex items-center gap-2.5 rounded-full border border-sky-400/40 bg-[#227fc0]/25 backdrop-blur-md px-4 py-1.5 text-xs font-extrabold uppercase tracking-wider text-sky-200">
                 <span className="h-2 w-2 rounded-full bg-sky-300 animate-pulse" />
-                <span>{activeSlide.badge}</span>
+                <span>{pick(activeSlide, 'badge')}</span>
               </div>
             )}
 
             <h1
               key={`title-${activeSlide.id}-${currentIndex}`}
-              className="text-3xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-[56px] lg:leading-[1.12] drop-shadow-sm"
+              className="max-w-3xl text-4xl font-extrabold leading-[1.12] tracking-[-0.045em] text-white sm:text-5xl lg:text-[64px] lg:leading-[1.08] drop-shadow-sm"
             >
-              {activeSlide.title}
+              {pick(activeSlide, 'title')}
             </h1>
 
             <p
               key={`sub-${activeSlide.id}-${currentIndex}`}
-              className="max-w-2xl text-base leading-relaxed text-gray-200 sm:text-lg"
+              className="max-w-xl text-base leading-8 tracking-[-0.01em] text-gray-200 sm:text-lg sm:leading-8"
             >
-              {activeSlide.subtitle}
+              {pick(activeSlide, 'subtitle')}
             </p>
 
             {/* Dual Pill CTAs */}
@@ -191,11 +194,11 @@ const HeroSection = ({ settings, slides = [], onOpenContactModal }) => {
             <div className="flex flex-wrap items-center gap-6 pt-4 text-xs font-semibold text-gray-300">
               <div className="flex items-center gap-2">
                 <ShieldCheck className="h-4 w-4 text-sky-300" />
-                <span>ISO 27001 Certified Core Backbone</span>
+                <span>{t('heroTrust1')}</span>
               </div>
               <div className="flex items-center gap-2">
                 <Activity className="h-4 w-4 text-sky-300" />
-                <span>24/7 Proactive AI-NOC Monitoring</span>
+                <span>{t('heroTrust2')}</span>
               </div>
             </div>
           </div>

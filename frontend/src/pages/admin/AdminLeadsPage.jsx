@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Eye, Trash2, X, Mail, Phone, Building2 } from 'lucide-react';
 import { leadsApi } from '../../services/api';
+import { confirmDelete, notifyCmsChange } from '../../utils/cmsAlerts';
 
 const STATUS_OPTIONS = ['New', 'Contacted', 'Qualified', 'Closed'];
 
@@ -45,19 +46,21 @@ const AdminLeadsPage = () => {
       if (selectedLead?.id === id) {
         setSelectedLead((prev) => ({ ...prev, status: newStatus }));
       }
+      notifyCmsChange('success', 'Status pengajuan berhasil diperbarui.');
     } catch (err) {
-      alert(err.response?.data?.message || 'Gagal memperbarui status.');
+      notifyCmsChange('error', err.response?.data?.message || 'Gagal memperbarui status.');
     }
   };
 
   const handleDelete = async (id, company) => {
-    if (!window.confirm(`Hapus data pengajuan dari "${company}"?`)) return;
+    if (!(await confirmDelete('pengajuan', `Data pengajuan dari "${company}" akan dihapus permanen.`))) return;
     try {
       await leadsApi.remove(id);
       if (selectedLead?.id === id) setSelectedLead(null);
       await loadLeads();
+      notifyCmsChange('success', 'Data pengajuan berhasil dihapus.');
     } catch (err) {
-      alert(err.response?.data?.message || 'Gagal menghapus data.');
+      notifyCmsChange('error', err.response?.data?.message || 'Gagal menghapus data.');
     }
   };
 

@@ -68,8 +68,85 @@ const ensureSampleReports = () => {
   console.log('📄 File PDF laporan sampel berhasil dibuat di /backend/uploads/reports/');
 };
 
+const ensureBilingualColumns = async (connection) => {
+  const columnsByTable = {
+    site_settings: {
+      logo_light_url: 'VARCHAR(255) DEFAULT NULL',
+      logo_dark_url: 'VARCHAR(255) DEFAULT NULL',
+      favicon_url: 'VARCHAR(255) DEFAULT NULL',
+      meta_title: 'VARCHAR(255) DEFAULT NULL',
+      meta_description: 'TEXT DEFAULT NULL',
+      meta_keywords: 'TEXT DEFAULT NULL',
+      robots_txt: 'MEDIUMTEXT DEFAULT NULL',
+      ads_txt: 'MEDIUMTEXT DEFAULT NULL',
+      company_tagline_en: 'VARCHAR(255) DEFAULT NULL',
+      hero_cta_secondary_en: "VARCHAR(80) DEFAULT 'Contact Us'",
+      stat_1_label_en: 'VARCHAR(100) DEFAULT NULL',
+      stat_2_label_en: 'VARCHAR(100) DEFAULT NULL',
+      stat_3_label_en: 'VARCHAR(100) DEFAULT NULL',
+      stat_4_label_en: 'VARCHAR(100) DEFAULT NULL',
+      about_title_en: 'VARCHAR(255) DEFAULT NULL',
+      about_summary_en: 'TEXT DEFAULT NULL',
+      about_button_text_en: 'VARCHAR(80) DEFAULT NULL'
+    },
+    business_pillars: {
+      title_en: 'VARCHAR(150) DEFAULT NULL',
+      short_description_en: 'TEXT DEFAULT NULL',
+      full_description_en: 'TEXT DEFAULT NULL',
+      features_en: 'JSON DEFAULT NULL'
+    },
+    corporate_reports: {
+      title_en: 'VARCHAR(200) DEFAULT NULL',
+      description_en: 'TEXT DEFAULT NULL'
+    },
+    articles: {
+      title_en: 'VARCHAR(255) DEFAULT NULL',
+      excerpt_en: 'TEXT DEFAULT NULL',
+      content_en: 'LONGTEXT DEFAULT NULL'
+    },
+    hero_slides: {
+      badge_en: 'VARCHAR(150) DEFAULT NULL',
+      title_en: 'VARCHAR(255) DEFAULT NULL',
+      subtitle_en: 'TEXT DEFAULT NULL',
+      cta_primary_text_en: "VARCHAR(80) DEFAULT 'Explore Our Business'"
+    },
+    coverage_points: { description_en: 'TEXT DEFAULT NULL' }
+  };
+
+  for (const [table, columns] of Object.entries(columnsByTable)) {
+    const [existingColumns] = await connection.query(`SHOW COLUMNS FROM \`${table}\``);
+    const existingNames = new Set(existingColumns.map((column) => column.Field));
+    for (const [column, definition] of Object.entries(columns)) {
+      if (!existingNames.has(column)) {
+        await connection.query(`ALTER TABLE \`${table}\` ADD COLUMN \`${column}\` ${definition}`);
+      }
+    }
+  }
+};
+
+const databaseHasCmsData = async (connection) => {
+  const tables = [
+    'admins',
+    'site_settings',
+    'business_pillars',
+    'corporate_reports',
+    'articles',
+    'leads',
+    'hero_slides',
+    'coverage_points',
+    'partners'
+  ];
+
+  for (const table of tables) {
+    const [[row]] = await connection.query(`SELECT COUNT(*) AS total FROM \`${table}\``);
+    if (row.total > 0) return true;
+  }
+  return false;
+};
+
 async function initDatabase() {
-  ensureSampleReports();
+  const migrateOnly = process.argv.includes('--migrate-only');
+  if (!migrateOnly) ensureSampleReports();
 
   if (process.argv.includes('--files-only')) {
     return;
@@ -88,9 +165,21 @@ async function initDatabase() {
     const schemaPath = path.join(__dirname, 'schema.sql');
     const sql = fs.readFileSync(schemaPath, 'utf8');
 
-    console.log('⏳ Menjalankan migrasi schema.sql & seeder MySQL...');
-    await connection.query(sql);
-    console.log('✅ Database jsn_telco_cms berhasil diinisialisasi beserta data seeder awal!');
+    console.log('Menyiapkan skema database CMS...');
+    const firstSeedIndex = sql.search(/INSERT INTO\s+`admins`/i);
+    if (firstSeedIndex < 0) throw new Error('Seed data section was not found in schema.sql.');
+    await connection.query(sql.slice(0, firstSeedIndex));
+    await ensureBilingualColumns(connection);
+    if (migrateOnly) {
+      console.log('Migrasi skema selesai; data seed tidak diubah.');
+      return;
+    }
+    if (!(await databaseHasCmsData(connection))) {
+      await connection.query(sql.slice(firstSeedIndex));
+    } else {
+      console.log('Data CMS terdeteksi; seeder awal dilewati untuk menjaga data yang ada.');
+    }
+    console.log('Database jsn_telco_cms siap digunakan.');
   } catch (error) {
     console.error('❌ Gagal menginisialisasi database MySQL:', error.message);
     process.exitCode = 1;

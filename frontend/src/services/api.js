@@ -17,6 +17,11 @@ const api = axios.create({
 });
 
 api.interceptors.request.use((config) => {
+  const activeLanguage = window.location.pathname === '/en' || window.location.pathname.startsWith('/en/')
+    ? 'en'
+    : 'id';
+  config.params = { ...(config.params || {}), lang: activeLanguage };
+
   const token = localStorage.getItem('jsn_cms_token');
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
@@ -111,6 +116,19 @@ export const coverageApi = {
   create: (payload) => api.post('/coverage', payload),
   update: (id, payload) => api.put(`/coverage/${id}`, payload),
   remove: (id) => api.delete(`/coverage/${id}`)
+};
+
+export const partnersApi = {
+  getAll: (includeAll = false) => api.get(`/partners${includeAll ? '?all=true' : ''}`),
+  create: (formData) =>
+    api.post('/partners', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    }),
+  update: (id, formData) =>
+    api.put(`/partners/${id}`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    }),
+  remove: (id) => api.delete(`/partners/${id}`)
 };
 
 export const authApi = {

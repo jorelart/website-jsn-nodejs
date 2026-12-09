@@ -1,10 +1,10 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import Link from './LocalizedLink';
 import { MapPin, Mail, Phone, ArrowUpRight, ShieldCheck } from 'lucide-react';
+import { resolveAssetUrl } from '../../services/api';
 
 const Footer = ({ settings, onOpenContactModal }) => {
   const companyName = settings?.company_name || 'PT JSN Telekomunikasi Tbk';
-  const shortBrand = companyName.replace(/^PT\s+/i, '').split(' ')[0] || 'JSN';
   const address =
     settings?.footer_address ||
     'Menara Digital Nusantara Lt. 28, Jl. Jend. Sudirman Kav. 52-53, SCBD, Jakarta Selatan 12190';
@@ -21,11 +21,13 @@ const Footer = ({ settings, onOpenContactModal }) => {
           {/* Corporate Identity & Headquarters */}
           <div className="lg:col-span-4 space-y-5">
             <Link to="/" className="flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-gradient text-white font-extrabold text-lg shadow-brand">
-                {shortBrand.slice(0, 3).toUpperCase()}
-              </div>
+              {settings?.logo_light_url ? (
+                <img src={resolveAssetUrl(settings.logo_light_url)} alt={companyName} className="h-10 max-w-40 object-contain" />
+              ) : (
+                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-gradient text-white font-extrabold text-lg shadow-brand">JSN</div>
+              )}
               <div>
-                <span className="block text-lg font-extrabold text-white">{companyName}</span>
+                <span className="sr-only">{companyName}</span>
                 <span className="block text-xs text-gray-400">
                   {settings?.company_tagline || 'Empowering Digital Connectivity'}
                 </span>

@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 
 import PublicLayout from './components/public/PublicLayout';
@@ -18,18 +18,30 @@ import AdminCoveragePage from './pages/admin/AdminCoveragePage';
 import AdminArticlesPage from './pages/admin/AdminArticlesPage';
 import AdminReportsPage from './pages/admin/AdminReportsPage';
 import AdminLeadsPage from './pages/admin/AdminLeadsPage';
+import AdminPartnersPage from './pages/admin/AdminPartnersPage';
 
 const App = () => {
   return (
     <AuthProvider>
-      <BrowserRouter>
-        <Routes>
+      <Routes>
           {/* Global Public Layout Wrapper (Sticky Navbar + Stock Ticker + Hover Mega Menus + Footer) */}
           <Route element={<PublicLayout />}>
             <Route path="/" element={<LandingPage />} />
+            <Route path="/about-us" element={<Navigate to="/#about" replace />} />
+            <Route path="/media" element={<Navigate to="/#media" replace />} />
             <Route path="/news" element={<NewsListPage />} />
             <Route path="/news/:slug" element={<ArticleDetailPage />} />
             <Route path="/articles/:slug" element={<ArticleDetailPage />} />
+          </Route>
+
+          <Route path="/en" element={<PublicLayout />}>
+            <Route index element={<LandingPage />} />
+            <Route path="about-us" element={<Navigate to="/en/#about" replace />} />
+            <Route path="media" element={<Navigate to="/en/#media" replace />} />
+            <Route path="news" element={<NewsListPage />} />
+            <Route path="news/:slug" element={<ArticleDetailPage />} />
+            <Route path="articles/:slug" element={<ArticleDetailPage />} />
+            <Route path="*" element={<Navigate to="/en" replace />} />
           </Route>
 
           {/* Admin CMS Authentication */}
@@ -52,12 +64,12 @@ const App = () => {
             <Route path="articles" element={<AdminArticlesPage />} />
             <Route path="reports" element={<AdminReportsPage />} />
             <Route path="leads" element={<AdminLeadsPage />} />
+            <Route path="partners" element={<AdminPartnersPage />} />
           </Route>
 
           {/* Fallback */}
           <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </BrowserRouter>
+      </Routes>
     </AuthProvider>
   );
 };

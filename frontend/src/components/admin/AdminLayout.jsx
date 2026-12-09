@@ -9,6 +9,7 @@ import {
   Newspaper,
   FileText,
   Inbox,
+  Handshake,
   LogOut,
   ExternalLink,
   Menu,
@@ -24,7 +25,8 @@ const MENU_ITEMS = [
   { label: 'Coverage Map (POP)', to: '/admin/coverage', icon: MapPin },
   { label: 'Media & Press Release', to: '/admin/articles', icon: Newspaper },
   { label: 'Corporate Reports', to: '/admin/reports', icon: FileText },
-  { label: 'Leads & Submissions', to: '/admin/leads', icon: Inbox }
+  { label: 'Leads & Submissions', to: '/admin/leads', icon: Inbox },
+  { label: 'Partners & Logos', to: '/admin/partners', icon: Handshake }
 ];
 
 const AdminLayout = () => {

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, Link, useOutletContext } from 'react-router-dom';
+import { useParams, useOutletContext } from 'react-router-dom';
+import Link from '../components/public/LocalizedLink';
 import { ArrowLeft, Calendar, User, ArrowRight } from 'lucide-react';
 import { articlesApi, resolveAssetUrl } from '../services/api';
 

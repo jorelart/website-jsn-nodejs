@@ -6,6 +6,7 @@ import BusinessPillarsSection from '../components/public/BusinessPillarsSection'
 import ReportsSection from '../components/public/ReportsSection';
 import CoverageAreaSection from '../components/public/CoverageAreaSection';
 import MediaActivitiesSection from '../components/public/MediaActivitiesSection';
+import PartnersSection from '../components/public/PartnersSection';
 import MultiStepLeadForm from '../components/public/MultiStepLeadForm';
 import ArticleDetailModal from '../components/public/ArticleDetailModal';
 
@@ -17,6 +18,7 @@ const LandingPage = () => {
     articles = [],
     heroSlides = [],
     coveragePoints = [],
+    partners = [],
     loading,
     openContactModal,
     selectedLeadPillar
@@ -53,6 +55,8 @@ const LandingPage = () => {
       />
 
       <ReportsSection reports={reports} />
+
+      <PartnersSection partners={partners} />
 
       {/* OPERATIONAL & COVERAGE AREA (amCharts 5 Interactive Map) - Positioned before Media & Activities */}
       <CoverageAreaSection

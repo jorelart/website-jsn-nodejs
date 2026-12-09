@@ -1,8 +1,10 @@
 import React, { useState, useMemo } from 'react';
 import { FileText, Download, Calendar, FolderOpen } from 'lucide-react';
 import { resolveAssetUrl } from '../../services/api';
+import { useLanguage } from '../../context/LanguageContext';
 
 const ReportsSection = ({ reports }) => {
+  const { t } = useLanguage();
   const [activeCategory, setActiveCategory] = useState('All');
 
   const categories = useMemo(() => {
@@ -21,13 +23,13 @@ const ReportsSection = ({ reports }) => {
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl space-y-3">
             <span className="inline-block rounded-full bg-brand-100 px-4 py-1 text-xs font-bold uppercase tracking-wider text-[#1b5ca2]">
-              Corporate Governance &amp; Disclosures
+              {t('reportsBadge')}
             </span>
             <h2 className="text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl">
-              Report &amp; Announcement
+              {t('reportsTitle')}
             </h2>
             <p className="text-base text-gray-600">
-              Akses transparan terhadap laporan tahunan, laporan keuangan konsolidasian, dan laporan keberlanjutan resmi perseroan dalam format PDF.
+              {t('reportsSubtitle')}
             </p>
           </div>
 
@@ -44,7 +46,7 @@ const ReportsSection = ({ reports }) => {
                     : 'bg-gray-100 text-gray-600 hover:bg-brand-50 hover:text-[#1b5ca2]'
                 }`}
               >
-                {cat}
+                {cat === 'All' ? t('reportsAll') : cat}
               </button>
             ))}
           </div>
@@ -54,7 +56,7 @@ const ReportsSection = ({ reports }) => {
         {filteredReports.length === 0 ? (
           <div className="mt-12 rounded-2xl border border-dashed border-gray-200 p-12 text-center text-gray-500">
             <FolderOpen className="mx-auto h-10 w-10 text-gray-400 mb-3" />
-            <p className="font-semibold">Belum ada dokumen pada kategori ini.</p>
+            <p className="font-semibold">{t('reportsEmpty')}</p>
           </div>
         ) : (
           <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -107,7 +109,7 @@ const ReportsSection = ({ reports }) => {
                     className="inline-flex items-center gap-1.5 rounded-full bg-gray-900 px-4 py-2 text-xs font-bold text-white transition hover:bg-brand-gradient"
                   >
                     <Download className="h-3.5 w-3.5" />
-                    <span>Download</span>
+                    <span>{t('reportsDownload')}</span>
                   </a>
                 </div>
               </div>

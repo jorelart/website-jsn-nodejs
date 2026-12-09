@@ -11,6 +11,8 @@ const reportRoutes = require('./routes/reportRoutes');
 const leadRoutes = require('./routes/leadRoutes');
 const heroSlideRoutes = require('./routes/heroSlideRoutes');
 const coverageRoutes = require('./routes/coverageRoutes');
+const partnerRoutes = require('./routes/partnerRoutes');
+const settingsController = require('./controllers/settingsController');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -39,6 +41,9 @@ app.get('/api/health', (_req, res) => {
   });
 });
 
+app.get('/robots.txt', settingsController.getRobotsTxt);
+app.get('/ads.txt', settingsController.getAdsTxt);
+
 // Modular API Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/settings', settingsRoutes);
@@ -48,6 +53,7 @@ app.use('/api/reports', reportRoutes);
 app.use('/api/leads', leadRoutes);
 app.use('/api/hero-slides', heroSlideRoutes);
 app.use('/api/coverage', coverageRoutes);
+app.use('/api/partners', partnerRoutes);
 
 // Global Multer & Server Error Handler
 app.use((err, _req, res, _next) => {

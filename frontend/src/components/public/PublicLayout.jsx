@@ -7,11 +7,13 @@ import CookieConsentBanner from './CookieConsentBanner';
 import PageLoader, { RouteProgressBar } from './PageLoader';
 import {
   settingsApi,
+  resolveAssetUrl,
   servicesApi,
   reportsApi,
   articlesApi,
   heroSlidesApi,
-  coverageApi
+  coverageApi,
+  partnersApi
 } from '../../services/api';
 
 const PublicLayout = () => {
@@ -23,6 +25,7 @@ const PublicLayout = () => {
   const [articles, setArticles] = useState([]);
   const [heroSlides, setHeroSlides] = useState([]);
   const [coveragePoints, setCoveragePoints] = useState([]);
+  const [partners, setPartners] = useState([]);
   const [loading, setLoading] = useState(true);
   const [routeLoading, setRouteLoading] = useState(false);
 
@@ -33,14 +36,18 @@ const PublicLayout = () => {
     const fetchPortalData = async () => {
       const minDelay = new Promise((resolve) => setTimeout(resolve, 700));
       try {
-        const [settingsRes, servicesRes, reportsRes, articlesRes, slidesRes, coverageRes] =
+        const [settingsRes, servicesRes, reportsRes, articlesRes, slidesRes, coverageRes, partnersRes] =
           await Promise.all([
             settingsApi.get(),
             servicesApi.getAll(false),
             reportsApi.getAll(false),
             articlesApi.getAll({ all: false, limit: 12 }),
             heroSlidesApi.getAll(false),
-            coverageApi.getAll()
+            coverageApi.getAll(),
+            partnersApi.getAll().catch((error) => {
+              console.warn('Failed to load partner logos:', error);
+              return { data: { data: [] } };
+            })
           ]);
 
         setSettings(settingsRes.data.data);
@@ -49,6 +56,7 @@ const PublicLayout = () => {
         setArticles(articlesRes.data.data || []);
         setHeroSlides(slidesRes.data.data || []);
         setCoveragePoints(coverageRes.data.data || []);
+        setPartners(partnersRes.data.data || []);
       } catch (err) {
         console.error('Failed to load global public portal data:', err);
       } finally {
@@ -59,6 +67,36 @@ const PublicLayout = () => {
 
     fetchPortalData();
   }, []);
+
+  useEffect(() => {
+    if (!settings) return;
+    const title = settings.meta_title || settings.company_name;
+    if (title) document.title = title;
+
+    const setMeta = (name, content) => {
+      if (!content) return;
+      let tag = document.querySelector(`meta[name="${name}"]`);
+      if (!tag) {
+        tag = document.createElement('meta');
+        tag.name = name;
+        document.head.appendChild(tag);
+      }
+      tag.content = content;
+    };
+    setMeta('description', settings.meta_description);
+    setMeta('keywords', settings.meta_keywords);
+
+    if (settings.favicon_url) {
+      let icon = document.querySelector('link[rel~="icon"]');
+      if (!icon) {
+        icon = document.createElement('link');
+        icon.rel = 'icon';
+        document.head.appendChild(icon);
+      }
+      icon.href = resolveAssetUrl(settings.favicon_url);
+      icon.type = 'image/png';
+    }
+  }, [settings]);
 
   // Top progress bar on every route change
   useEffect(() => {
@@ -90,7 +128,7 @@ const PublicLayout = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-gray-900">
-      <PageLoader loading={loading} companyName={settings?.company_name} />
+      <PageLoader loading={loading} companyName={settings?.company_name} logoUrl={resolveAssetUrl(settings?.logo_dark_url)} />
       <RouteProgressBar active={routeLoading} />
 
       <Navbar
@@ -110,6 +148,7 @@ const PublicLayout = () => {
             articles,
             heroSlides,
             coveragePoints,
+            partners,
             loading,
             openContactModal,
             selectedLeadPillar

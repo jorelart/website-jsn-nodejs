@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import Link from './LocalizedLink';
 import { X, Calendar, User, ExternalLink } from 'lucide-react';
 import { resolveAssetUrl } from '../../services/api';
 

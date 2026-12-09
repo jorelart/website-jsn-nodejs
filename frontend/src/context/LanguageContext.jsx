@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 const DICTIONARY = {
   id: {
@@ -399,24 +400,25 @@ const DICTIONARY = {
 const LanguageContext = createContext(null);
 
 export const LanguageProvider = ({ children }) => {
-  const [lang, setLangState] = useState(() => {
-    const saved = localStorage.getItem('jsn_site_lang');
-    return saved === 'en' || saved === 'id' ? saved : 'id';
-  });
+  const location = useLocation();
+  const navigate = useNavigate();
+  const lang = location.pathname === '/en' || location.pathname.startsWith('/en/') ? 'en' : 'id';
 
   useEffect(() => {
-    localStorage.setItem('jsn_site_lang', lang);
     document.documentElement.lang = lang;
   }, [lang]);
 
   const setLang = (nextLang) => {
-    if (nextLang === 'id' || nextLang === 'en') {
-      setLangState(nextLang);
-    }
+    if (nextLang !== 'id' && nextLang !== 'en') return;
+    const pathWithoutEnglishPrefix = location.pathname.replace(/^\/en(?=\/|$)/, '') || '/';
+    const nextPath = nextLang === 'en'
+      ? `/en${pathWithoutEnglishPrefix === '/' ? '' : pathWithoutEnglishPrefix}`
+      : pathWithoutEnglishPrefix;
+    if (nextLang !== lang) navigate(`${nextPath}${location.search}${location.hash}`);
   };
 
   const toggleLang = () => {
-    setLangState((prev) => (prev === 'id' ? 'en' : 'id'));
+    setLang(lang === 'id' ? 'en' : 'id');
   };
 
   const t = useCallback(
