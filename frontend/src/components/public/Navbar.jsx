@@ -4,7 +4,6 @@ import {
   Menu,
   X,
   ArrowUpRight,
-  Lock,
   ChevronDown,
   FileText,
   Download,
@@ -13,6 +12,7 @@ import {
   Sparkles,
   Phone,
   Mail,
+  Wallet,
 } from "lucide-react";
 import { DynamicIcon } from "../../utils/iconMap";
 import { resolveAssetUrl } from "../../services/api";
@@ -45,8 +45,9 @@ const Navbar = ({
   const closeTimerRef = useRef(null);
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 16);
-    window.addEventListener("scroll", handleScroll);
+    const handleScroll = () => setScrolled(window.scrollY > 0);
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
@@ -89,11 +90,19 @@ const Navbar = ({
       }`}
     >
       {/* Top Corporate Bar (No IDX Ticker — Clean Corporate Contact & CMS Portal Link) */}
-      {/* <div className="bg-brand-gradient text-white text-xs">
+      <div
+        aria-hidden={scrolled}
+        className={`overflow-hidden bg-brand-gradient text-white text-xs transition-[max-height,opacity,transform] duration-300 ease-in-out ${
+          scrolled
+            ? "pointer-events-none max-h-0 -translate-y-2 opacity-0"
+            : "max-h-12 translate-y-0 opacity-100"
+        }`}
+      >
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-2 sm:px-6 lg:px-8">
           <div className="flex items-center gap-4">
             <a
               href={`tel:${contactPhone}`}
+              tabIndex={scrolled ? -1 : 0}
               className="inline-flex items-center gap-1.5 font-semibold text-white/95 hover:text-white transition"
             >
               <Phone className="h-3.5 w-3.5" />
@@ -102,6 +111,7 @@ const Navbar = ({
             <span className="text-white/30 hidden sm:inline">|</span>
             <a
               href={`mailto:${contactEmail}`}
+              tabIndex={scrolled ? -1 : 0}
               className="hidden sm:inline-flex items-center gap-1.5 font-medium text-white/90 hover:text-white transition"
             >
               <Mail className="h-3.5 w-3.5" />
@@ -110,20 +120,27 @@ const Navbar = ({
           </div>
 
           <div className="flex items-center gap-4 text-white/90">
-            <Link to="/#coverage" className="hover:text-white transition hidden md:inline font-medium">
+            <Link
+              to="/#coverage"
+              tabIndex={scrolled ? -1 : 0}
+              className="hover:text-white transition hidden md:inline font-medium"
+            >
               Network Coverage Map
             </Link>
             <span className="text-white/30 hidden md:inline">|</span>
             <Link
-              to="/admin"
+              to="https://new-billing.jsn.net.id"
+              tabIndex={scrolled ? -1 : 0}
+              target="_blank"
+              rel="noopener noreferrer"
               className="inline-flex items-center gap-1 text-white/95 hover:text-white transition font-semibold"
             >
-              <Lock className="h-3 w-3" />
-            <span>{t('navAdmin')} Portal</span>
+              <Wallet className="h-3 w-3" />
+              <span>Billing</span>
             </Link>
           </div>
         </div>
-      </div> */}
+      </div>
 
       {/* Main Sticky Navigation Bar */}
       <div className="relative mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
