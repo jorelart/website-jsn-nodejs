@@ -4,7 +4,7 @@ ENV NODE_ENV=production
 WORKDIR /app
 
 COPY package*.json ./
-RUN npm ci --omit=dev --no-audit --no-fund \
+RUN npm ci --omit=dev --no-audit --no-fund --fetch-retries=2 --fetch-timeout=60000 --loglevel=verbose \
     && mkdir -p /app/uploads/images /app/uploads/reports \
     && chown -R node:node /app
 
