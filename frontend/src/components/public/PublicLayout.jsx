@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
+import { useLanguage } from '../../context/LanguageContext';
 import Navbar from './Navbar';
 import Footer from './Footer';
 import MultiStepLeadForm from './MultiStepLeadForm';
@@ -18,6 +19,7 @@ import {
 
 const PublicLayout = () => {
   const location = useLocation();
+  const { lang } = useLanguage();
 
   const [settings, setSettings] = useState(null);
   const [services, setServices] = useState([]);
@@ -33,6 +35,7 @@ const PublicLayout = () => {
   const [selectedLeadPillar, setSelectedLeadPillar] = useState('Enterprise');
 
   useEffect(() => {
+    let isCurrentRequest = true;
     const fetchPortalData = async () => {
       const minDelay = new Promise((resolve) => setTimeout(resolve, 700));
       try {
@@ -50,6 +53,7 @@ const PublicLayout = () => {
             })
           ]);
 
+        if (!isCurrentRequest) return;
         setSettings(settingsRes.data.data);
         setServices(servicesRes.data.data || []);
         setReports(reportsRes.data.data || []);
@@ -58,15 +62,16 @@ const PublicLayout = () => {
         setCoveragePoints(coverageRes.data.data || []);
         setPartners(partnersRes.data.data || []);
       } catch (err) {
-        console.error('Failed to load global public portal data:', err);
+        if (isCurrentRequest) console.error('Failed to load global public portal data:', err);
       } finally {
         await minDelay;
-        setLoading(false);
+        if (isCurrentRequest) setLoading(false);
       }
     };
 
     fetchPortalData();
-  }, []);
+    return () => { isCurrentRequest = false; };
+  }, [lang]);
 
   useEffect(() => {
     if (!settings) return;

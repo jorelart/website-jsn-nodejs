@@ -3,12 +3,17 @@ import { Plus, Pencil, Trash2, X, Upload, Save } from 'lucide-react';
 import { articlesApi, resolveAssetUrl } from '../../services/api';
 import { confirmDelete, notifyCmsChange } from '../../utils/cmsAlerts';
 
-const EMPTY_ARTICLE = {
+const EMPTY_TRANSLATION = {
   title: '',
-  category: 'Press Release',
+  slug: '',
   excerpt: '',
   content: '',
-  thumbnail_url: '',
+  thumbnail_url: ''
+};
+
+const EMPTY_ARTICLE = {
+  translations: { id: { ...EMPTY_TRANSLATION }, en: { ...EMPTY_TRANSLATION } },
+  category: 'Press Release',
   author: 'Corporate Communications',
   published_at: new Date().toISOString().split('T')[0],
   is_published: true
@@ -28,7 +33,8 @@ const AdminArticlesPage = () => {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(EMPTY_ARTICLE);
-  const [thumbFile, setThumbFile] = useState(null);
+  const [thumbFiles, setThumbFiles] = useState({ id: null, en: null });
+  const [activeLocale, setActiveLocale] = useState('id');
   const [saving, setSaving] = useState(false);
 
   const loadArticles = async () => {
@@ -49,43 +55,48 @@ const AdminArticlesPage = () => {
 
   const openCreateModal = () => {
     setEditingId(null);
-    setForm({ ...EMPTY_ARTICLE, published_at: new Date().toISOString().split('T')[0] });
-    setThumbFile(null);
+    setForm({ ...EMPTY_ARTICLE, translations: { id: { ...EMPTY_TRANSLATION }, en: { ...EMPTY_TRANSLATION } }, published_at: new Date().toISOString().split('T')[0] });
+    setThumbFiles({ id: null, en: null });
+    setActiveLocale('id');
     setModalOpen(true);
   };
 
   const openEditModal = (art) => {
     setEditingId(art.id);
     setForm({
-      title: art.title,
+      translations: art.translations || {
+        id: { title: art.title || '', slug: art.slug || '', excerpt: art.excerpt || '', content: art.content || '', thumbnail_url: art.thumbnail_url || '' },
+        en: { title: art.title_en || '', slug: art.slug_en || '', excerpt: art.excerpt_en || '', content: art.content_en || '', thumbnail_url: art.thumbnail_url_en || '' }
+      },
       category: art.category || 'Press Release',
-      excerpt: art.excerpt || '',
-      content: art.content || '',
-      thumbnail_url: art.thumbnail_url || '',
       author: art.author || 'Corporate Communications',
       published_at: art.published_at || new Date().toISOString().split('T')[0],
       is_published: Boolean(art.is_published)
     });
-    setThumbFile(null);
+    setThumbFiles({ id: null, en: null });
+    setActiveLocale('id');
     setModalOpen(true);
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const idTranslation = form.translations.id;
+    if (!idTranslation.title.trim() || !idTranslation.excerpt.trim() || !idTranslation.content.trim()) {
+      notifyCmsChange('warning', 'Judul, ringkasan, dan isi Bahasa Indonesia wajib diisi.');
+      setActiveLocale('id');
+      return;
+    }
     setSaving(true);
     try {
       const formData = new FormData();
-      formData.append('title', form.title);
       formData.append('category', form.category);
-      formData.append('excerpt', form.excerpt);
-      formData.append('content', form.content);
-      formData.append('thumbnail_url', form.thumbnail_url);
+      formData.append('translations', JSON.stringify(form.translations));
       formData.append('author', form.author);
       formData.append('published_at', form.published_at);
       formData.append('is_published', form.is_published ? '1' : '0');
-      if (thumbFile) {
-        formData.append('thumbnail', thumbFile);
-      }
+      Object.entries(thumbFiles).forEach(([locale, file]) => {
+        if (file) formData.append(`thumbnail_${locale}`, file);
+      });
 
       if (editingId) {
         await articlesApi.update(editingId, formData);
@@ -113,6 +124,18 @@ const AdminArticlesPage = () => {
       notifyCmsChange('error', err.response?.data?.message || 'Gagal menghapus artikel.');
     }
   };
+
+  const currentTranslation = form.translations?.[activeLocale] || EMPTY_TRANSLATION;
+  const updateTranslation = (field, value) => setForm((previous) => ({
+    ...previous,
+    translations: {
+      ...previous.translations,
+      [activeLocale]: { ...previous.translations[activeLocale], [field]: value }
+    }
+  }));
+  const thumbnailPreview = thumbFiles[activeLocale]
+    ? URL.createObjectURL(thumbFiles[activeLocale])
+    : resolveAssetUrl(currentTranslation.thumbnail_url);
 
   return (
     <div className="space-y-6">
@@ -228,17 +251,6 @@ const AdminArticlesPage = () => {
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4 max-h-[75vh] overflow-y-auto pr-1">
-              <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">Judul Berita *</label>
-                <input
-                  type="text"
-                  value={form.title}
-                  onChange={(e) => setForm({ ...form, title: e.target.value })}
-                  className="input-corporate"
-                  required
-                />
-              </div>
-
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div>
                   <label className="block text-xs font-bold text-gray-700 mb-1">Kategori</label>
@@ -276,56 +288,44 @@ const AdminArticlesPage = () => {
                 </div>
               </div>
 
-              {/* Thumbnail Upload or URL */}
+              <div className="flex gap-2 border-b border-gray-100">
+                {[['id', 'Bahasa Indonesia (ID)'], ['en', 'English (EN)']].map(([locale, label]) => (
+                  <button key={locale} type="button" onClick={() => setActiveLocale(locale)} className={`border-b-2 px-3 py-2 text-xs font-bold ${activeLocale === locale ? 'border-[#227fc0] text-[#1b5ca2]' : 'border-transparent text-gray-500'}`}>
+                    {label}
+                  </button>
+                ))}
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-gray-700 mb-1">Judul Berita {activeLocale === 'id' ? '*' : ''}</label>
+                <input type="text" value={currentTranslation.title || ''} onChange={(e) => updateTranslation('title', e.target.value)} className="input-corporate" required={activeLocale === 'id'} />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-gray-700 mb-1">Slug URL (opsional)</label>
+                <input type="text" value={currentTranslation.slug || ''} onChange={(e) => updateTranslation('slug', e.target.value)} className="input-corporate" placeholder="Dibuat otomatis dari judul" />
+              </div>
+
               <div className="rounded-xl bg-gray-50 p-4 border border-gray-100 space-y-3">
-                <label className="block text-xs font-bold text-gray-700">
-                  Gambar Thumbnail (Upload File atau Masukkan URL)
-                </label>
+                <label className="block text-xs font-bold text-gray-700">Thumbnail {activeLocale === 'id' ? '(opsional)' : '(opsional; kosong memakai ID)'}</label>
                 <div className="flex flex-wrap items-center gap-3">
                   <label className="inline-flex items-center gap-2 cursor-pointer rounded-xl border border-gray-200 bg-white px-4 py-2 text-xs font-bold text-gray-800 hover:border-[#227fc0]">
                     <Upload className="h-4 w-4 text-[#227fc0]" />
-                    <span>{thumbFile ? thumbFile.name : 'Upload File Gambar'}</span>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={(e) => setThumbFile(e.target.files?.[0] || null)}
-                      className="hidden"
-                    />
+                    <span>{thumbFiles[activeLocale]?.name || 'Upload Thumbnail'}</span>
+                    <input type="file" accept="image/*" onChange={(e) => setThumbFiles((previous) => ({ ...previous, [activeLocale]: e.target.files?.[0] || null }))} className="hidden" />
                   </label>
-                  <input
-                    type="text"
-                    value={form.thumbnail_url}
-                    onChange={(e) => setForm({ ...form, thumbnail_url: e.target.value })}
-                    placeholder="Atau tempel URL gambar https://..."
-                    className="input-corporate flex-1 py-2 text-xs"
-                  />
+                  <input type="text" value={currentTranslation.thumbnail_url || ''} onChange={(e) => updateTranslation('thumbnail_url', e.target.value)} placeholder="URL gambar https://..." className="input-corporate flex-1 py-2 text-xs" />
                 </div>
+                {thumbnailPreview && <img src={thumbnailPreview} alt="Thumbnail preview" className="h-32 w-full rounded-lg object-cover" />}
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">
-                  Ringkasan Singkat (Excerpt) *
-                </label>
-                <textarea
-                  rows={2}
-                  value={form.excerpt}
-                  onChange={(e) => setForm({ ...form, excerpt: e.target.value })}
-                  className="input-corporate"
-                  required
-                />
+                <label className="block text-xs font-bold text-gray-700 mb-1">Ringkasan Singkat {activeLocale === 'id' ? '*' : ''}</label>
+                <textarea rows={2} value={currentTranslation.excerpt || ''} onChange={(e) => updateTranslation('excerpt', e.target.value)} className="input-corporate" required={activeLocale === 'id'} />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">
-                  Isi Lengkap Berita / Siaran Pers *
-                </label>
-                <textarea
-                  rows={6}
-                  value={form.content}
-                  onChange={(e) => setForm({ ...form, content: e.target.value })}
-                  className="input-corporate"
-                  required
-                />
+                <label className="block text-xs font-bold text-gray-700 mb-1">Isi Lengkap Berita / Siaran Pers {activeLocale === 'id' ? '*' : ''}</label>
+                <textarea rows={6} value={currentTranslation.content || ''} onChange={(e) => updateTranslation('content', e.target.value)} className="input-corporate" required={activeLocale === 'id'} />
               </div>
 
               <label className="inline-flex items-center gap-2 text-xs font-bold text-gray-700 cursor-pointer">

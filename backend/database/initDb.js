@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const mysql = require('mysql2/promise');
+const migrateContentTranslations = require('./migrateContentTranslations');
 require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 
 // Helper untuk membuat file PDF sampel asli yang valid agar tombol unduh laporan langsung berfungsi
@@ -89,26 +90,9 @@ const ensureBilingualColumns = async (connection) => {
       about_summary_en: 'TEXT DEFAULT NULL',
       about_button_text_en: 'VARCHAR(80) DEFAULT NULL'
     },
-    business_pillars: {
-      title_en: 'VARCHAR(150) DEFAULT NULL',
-      short_description_en: 'TEXT DEFAULT NULL',
-      full_description_en: 'TEXT DEFAULT NULL',
-      features_en: 'JSON DEFAULT NULL'
-    },
     corporate_reports: {
       title_en: 'VARCHAR(200) DEFAULT NULL',
       description_en: 'TEXT DEFAULT NULL'
-    },
-    articles: {
-      title_en: 'VARCHAR(255) DEFAULT NULL',
-      excerpt_en: 'TEXT DEFAULT NULL',
-      content_en: 'LONGTEXT DEFAULT NULL'
-    },
-    hero_slides: {
-      badge_en: 'VARCHAR(150) DEFAULT NULL',
-      title_en: 'VARCHAR(255) DEFAULT NULL',
-      subtitle_en: 'TEXT DEFAULT NULL',
-      cta_primary_text_en: "VARCHAR(80) DEFAULT 'Explore Our Business'"
     },
     coverage_points: { description_en: 'TEXT DEFAULT NULL' }
   };
@@ -171,6 +155,7 @@ async function initDatabase() {
     await connection.query(sql.slice(0, firstSeedIndex));
     await ensureBilingualColumns(connection);
     if (migrateOnly) {
+      await migrateContentTranslations(connection);
       console.log('Migrasi skema selesai; data seed tidak diubah.');
       return;
     }
@@ -179,6 +164,7 @@ async function initDatabase() {
     } else {
       console.log('Data CMS terdeteksi; seeder awal dilewati untuk menjaga data yang ada.');
     }
+    await migrateContentTranslations(connection);
     console.log('Database jsn_telco_cms siap digunakan.');
   } catch (error) {
     console.error('❌ Gagal menginisialisasi database MySQL:', error.message);

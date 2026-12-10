@@ -117,3 +117,29 @@ npm run dev
 - **Admin CMS Login:** `http://localhost:5173/admin/login`
   - **Email:** `admin@jsn.co.id`
   - **Password:** `admin123`
+
+---
+
+## Menjalankan dengan Docker
+
+Persyaratan: Docker Desktop (Windows/macOS) atau Docker Engine dengan Docker Compose v2.
+
+1. Salin `.env.docker.example` menjadi `.env.docker`, lalu ganti `MYSQL_ROOT_PASSWORD` dan `JWT_SECRET` dengan nilai yang kuat.
+2. Dari direktori utama proyek, jalankan:
+
+   ```bash
+   docker compose --env-file .env.docker up --build -d
+   ```
+
+3. Buka `http://localhost:8080`. Admin tersedia di `http://localhost:8080/admin/login`.
+
+Compose menjalankan MySQL, inisialisasi skema dan data awal, API Express, serta frontend React yang disajikan Nginx. Nginx meneruskan `/api`, `/uploads`, `/robots.txt`, dan `/ads.txt` ke backend. MySQL dan berkas upload disimpan di named volume `mysql_data` dan `backend_uploads`, sehingga tetap tersedia setelah container dihentikan atau dibuat ulang.
+
+Perintah yang berguna:
+
+```bash
+docker compose --env-file .env.docker logs -f
+docker compose --env-file .env.docker down
+```
+
+Untuk mengganti port di host, ubah `APP_PORT` pada `.env.docker`. Data volume tidak dihapus oleh `down`; jangan gunakan `down -v` kecuali memang ingin menghapus database dan seluruh upload.

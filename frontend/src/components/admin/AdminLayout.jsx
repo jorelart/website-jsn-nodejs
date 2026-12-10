@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { NavLink, Outlet, Link, useNavigate } from 'react-router-dom';
+import React, { useState } from "react";
+import { NavLink, Outlet, Link, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
   Sliders,
@@ -13,20 +13,24 @@ import {
   LogOut,
   ExternalLink,
   Menu,
-  X
-} from 'lucide-react';
-import { useAuth } from '../../context/AuthContext';
+  X,
+} from "lucide-react";
+import { useAuth } from "../../context/AuthContext";
 
 const MENU_ITEMS = [
-  { label: 'Dashboard', to: '/admin', end: true, icon: LayoutDashboard },
-  { label: 'Site Settings & Stats', to: '/admin/settings', icon: Sliders },
-  { label: 'Hero Slider', to: '/admin/hero-slides', icon: GalleryHorizontalEnd },
-  { label: 'Business Pillars', to: '/admin/services', icon: Layers },
-  { label: 'Coverage Map (POP)', to: '/admin/coverage', icon: MapPin },
-  { label: 'Media & Press Release', to: '/admin/articles', icon: Newspaper },
-  { label: 'Corporate Reports', to: '/admin/reports', icon: FileText },
-  { label: 'Leads & Submissions', to: '/admin/leads', icon: Inbox },
-  { label: 'Partners & Logos', to: '/admin/partners', icon: Handshake }
+  { label: "Dashboard", to: "/admin", end: true, icon: LayoutDashboard },
+  { label: "Site Settings & Stats", to: "/admin/settings", icon: Sliders },
+  {
+    label: "Hero Slider",
+    to: "/admin/hero-slides",
+    icon: GalleryHorizontalEnd,
+  },
+  { label: "Business Pillars", to: "/admin/services", icon: Layers },
+  { label: "Coverage Map (POP)", to: "/admin/coverage", icon: MapPin },
+  { label: "Media & Press Release", to: "/admin/articles", icon: Newspaper },
+  { label: "Corporate Reports", to: "/admin/reports", icon: FileText },
+  { label: "Leads & Submissions", to: "/admin/leads", icon: Inbox },
+  { label: "Partners & Logos", to: "/admin/partners", icon: Handshake },
 ];
 
 const AdminLayout = () => {
@@ -36,7 +40,7 @@ const AdminLayout = () => {
 
   const handleLogout = () => {
     logout();
-    navigate('/admin/login');
+    navigate("/admin/login");
   };
 
   const sidebarContent = (
@@ -49,8 +53,12 @@ const AdminLayout = () => {
               JSN
             </div>
             <div>
-              <span className="block text-sm font-extrabold text-white">Corporate CMS</span>
-              <span className="block text-[11px] text-gray-400">Telecom Admin Panel</span>
+              <span className="block text-sm font-extrabold text-white">
+                Corporate CMS
+              </span>
+              <span className="block text-[11px] text-gray-400">
+                Telecom Admin Panel
+              </span>
             </div>
           </div>
           <button
@@ -75,8 +83,8 @@ const AdminLayout = () => {
                 className={({ isActive }) =>
                   `flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition-all ${
                     isActive
-                      ? 'bg-brand-gradient text-white font-bold shadow-brand'
-                      : 'text-gray-400 hover:bg-gray-900 hover:text-white'
+                      ? "bg-brand-gradient text-white font-bold shadow-brand"
+                      : "text-gray-400 hover:bg-gray-900 hover:text-white"
                   }`
                 }
               >
@@ -91,7 +99,9 @@ const AdminLayout = () => {
       {/* Bottom User & Logout */}
       <div className="border-t border-gray-800 p-4 space-y-3">
         <div className="rounded-xl bg-gray-900 px-3.5 py-2.5">
-          <p className="text-xs font-bold text-white truncate">{admin?.name || 'Administrator'}</p>
+          <p className="text-xs font-bold text-white truncate">
+            {admin?.name || "Administrator"}
+          </p>
           <p className="text-[11px] text-gray-400 truncate">{admin?.email}</p>
         </div>
 
@@ -121,7 +131,9 @@ const AdminLayout = () => {
             className="fixed inset-0 bg-gray-900/60 backdrop-blur-sm"
             onClick={() => setSidebarOpen(false)}
           />
-          <div className="relative flex w-64 max-w-xs flex-1 flex-col z-50">{sidebarContent}</div>
+          <div className="relative flex w-64 max-w-xs flex-1 flex-col z-50">
+            {sidebarContent}
+          </div>
         </div>
       )}
 

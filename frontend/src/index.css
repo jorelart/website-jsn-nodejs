@@ -76,6 +76,25 @@
   animation: loaderSweep 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
+.loader-logo {
+  position: relative;
+  z-index: 1;
+  width: min(230px, 72vw);
+  height: auto;
+  overflow: visible;
+}
+
+.loader-logo-path {
+  stroke-dasharray: 620;
+  stroke-dashoffset: 620;
+  animation: loaderLogoDraw 1.8s ease-in-out infinite;
+}
+
+@keyframes loaderLogoDraw {
+  0% { stroke-dashoffset: 620; opacity: 0.45; }
+  65%, 100% { stroke-dashoffset: 0; opacity: 1; }
+}
+
 .hero-tech-grid {
   background-image: linear-gradient(rgba(125, 211, 252, 0.16) 1px, transparent 1px),
     linear-gradient(90deg, rgba(125, 211, 252, 0.16) 1px, transparent 1px);

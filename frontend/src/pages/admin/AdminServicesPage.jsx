@@ -4,12 +4,10 @@ import { servicesApi } from '../../services/api';
 import { DynamicIcon, AVAILABLE_ICONS } from '../../utils/iconMap';
 import { confirmDelete, notifyCmsChange } from '../../utils/cmsAlerts';
 
+const EMPTY_PILLAR_TRANSLATION = { title: '', slug: '', short_description: '', full_description: '', featuresText: '', detail_url: '#register' };
 const EMPTY_PILLAR = {
-  title: '',
+  translations: { id: { ...EMPTY_PILLAR_TRANSLATION }, en: { ...EMPTY_PILLAR_TRANSLATION } },
   icon: 'Building2',
-  short_description: '',
-  full_description: '',
-  featuresText: '',
   sort_order: 1,
   is_active: true
 };
@@ -20,6 +18,7 @@ const AdminServicesPage = () => {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(EMPTY_PILLAR);
+  const [activeLocale, setActiveLocale] = useState('id');
   const [saving, setSaving] = useState(false);
 
   const loadPillars = async () => {
@@ -40,37 +39,44 @@ const AdminServicesPage = () => {
 
   const openCreateModal = () => {
     setEditingId(null);
-    setForm({ ...EMPTY_PILLAR, sort_order: pillars.length + 1 });
+    setForm({ ...EMPTY_PILLAR, translations: { id: { ...EMPTY_PILLAR_TRANSLATION }, en: { ...EMPTY_PILLAR_TRANSLATION } }, sort_order: pillars.length + 1 });
+    setActiveLocale('id');
     setModalOpen(true);
   };
 
   const openEditModal = (pillar) => {
     setEditingId(pillar.id);
     setForm({
-      title: pillar.title,
+      translations: pillar.translations ? {
+        id: { ...pillar.translations.id, featuresText: (pillar.translations.id?.features || []).join('\n') },
+        en: { ...EMPTY_PILLAR_TRANSLATION, ...pillar.translations.en, featuresText: (pillar.translations.en?.features || []).join('\n') }
+      } : {
+        id: { ...EMPTY_PILLAR_TRANSLATION, title: pillar.title || '', slug: pillar.slug || '', short_description: pillar.short_description || '', full_description: pillar.full_description || '', featuresText: (pillar.features || []).join('\n'), detail_url: pillar.detail_url || '#register' },
+        en: { ...EMPTY_PILLAR_TRANSLATION, title: pillar.title_en || '', short_description: pillar.short_description_en || '', full_description: pillar.full_description_en || '', featuresText: (pillar.features_en || []).join('\n') }
+      },
       icon: pillar.icon || 'Building2',
-      short_description: pillar.short_description || '',
-      full_description: pillar.full_description || '',
-      featuresText: Array.isArray(pillar.features) ? pillar.features.join('\n') : '',
       sort_order: pillar.sort_order || 1,
       is_active: Boolean(pillar.is_active)
     });
+    setActiveLocale('id');
     setModalOpen(true);
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!form.translations.id.title.trim() || !form.translations.id.short_description.trim()) {
+      notifyCmsChange('warning', 'Nama dan deskripsi Bahasa Indonesia wajib diisi.');
+      return;
+    }
     setSaving(true);
     try {
+      const translations = Object.fromEntries(['id', 'en'].map((locale) => [locale, {
+        ...form.translations[locale],
+        features: form.translations[locale].featuresText.split('\n').map((item) => item.trim()).filter(Boolean)
+      }]));
       const payload = {
-        title: form.title,
+        translations: JSON.stringify(translations),
         icon: form.icon,
-        short_description: form.short_description,
-        full_description: form.full_description,
-        features: form.featuresText
-          .split('\n')
-          .map((item) => item.trim())
-          .filter(Boolean),
         sort_order: Number(form.sort_order) || 0,
         is_active: form.is_active ? 1 : 0
       };
@@ -100,6 +106,12 @@ const AdminServicesPage = () => {
       notifyCmsChange('error', err.response?.data?.message || 'Gagal menghapus pilar bisnis.');
     }
   };
+
+  const currentTranslation = form.translations?.[activeLocale] || EMPTY_PILLAR_TRANSLATION;
+  const updateTranslation = (field, value) => setForm((previous) => ({
+    ...previous,
+    translations: { ...previous.translations, [activeLocale]: { ...previous.translations[activeLocale], [field]: value } }
+  }));
 
   return (
     <div className="space-y-6">
@@ -197,6 +209,11 @@ const AdminServicesPage = () => {
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="flex gap-2 border-b border-gray-100">
+                {[['id', 'Bahasa Indonesia (ID)'], ['en', 'English (EN)']].map(([locale, label]) => (
+                  <button key={locale} type="button" onClick={() => setActiveLocale(locale)} className={`border-b-2 px-3 py-2 text-xs font-bold ${activeLocale === locale ? 'border-[#227fc0] text-[#1b5ca2]' : 'border-transparent text-gray-500'}`}>{label}</button>
+                ))}
+              </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div className="sm:col-span-2">
                   <label className="block text-xs font-bold text-gray-700 mb-1">
@@ -204,11 +221,11 @@ const AdminServicesPage = () => {
                   </label>
                   <input
                     type="text"
-                    value={form.title}
-                    onChange={(e) => setForm({ ...form, title: e.target.value })}
-                    placeholder="Contoh: Enterprise"
+                    value={currentTranslation.title || ''}
+                    onChange={(e) => updateTranslation('title', e.target.value)}
+                    placeholder={activeLocale === 'id' ? 'Contoh: Enterprise' : 'Example: Enterprise'}
                     className="input-corporate"
-                    required
+                    required={activeLocale === 'id'}
                   />
                 </div>
                 <div>
@@ -220,6 +237,11 @@ const AdminServicesPage = () => {
                     className="input-corporate"
                   />
                 </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-gray-700 mb-1">Slug URL (opsional)</label>
+                <input type="text" value={currentTranslation.slug || ''} onChange={(e) => updateTranslation('slug', e.target.value)} className="input-corporate" placeholder="Dibuat otomatis dari nama pilar" />
               </div>
 
               {/* Icon Picker */}
@@ -250,10 +272,10 @@ const AdminServicesPage = () => {
                 </label>
                 <textarea
                   rows={2}
-                  value={form.short_description}
-                  onChange={(e) => setForm({ ...form, short_description: e.target.value })}
+                  value={currentTranslation.short_description || ''}
+                  onChange={(e) => updateTranslation('short_description', e.target.value)}
                   className="input-corporate"
-                  required
+                  required={activeLocale === 'id'}
                 />
               </div>
 
@@ -263,8 +285,8 @@ const AdminServicesPage = () => {
                 </label>
                 <textarea
                   rows={3}
-                  value={form.full_description}
-                  onChange={(e) => setForm({ ...form, full_description: e.target.value })}
+                  value={currentTranslation.full_description || ''}
+                  onChange={(e) => updateTranslation('full_description', e.target.value)}
                   className="input-corporate"
                 />
               </div>
@@ -275,11 +297,16 @@ const AdminServicesPage = () => {
                 </label>
                 <textarea
                   rows={4}
-                  value={form.featuresText}
-                  onChange={(e) => setForm({ ...form, featuresText: e.target.value })}
+                  value={currentTranslation.featuresText || ''}
+                  onChange={(e) => updateTranslation('featuresText', e.target.value)}
                   placeholder={'Dedicated Fiber 1:1\nManaged SD-WAN\n24/7 NOC Support'}
                   className="input-corporate"
                 />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-gray-700 mb-1">Link detail</label>
+                <input type="text" value={currentTranslation.detail_url || '#register'} onChange={(e) => updateTranslation('detail_url', e.target.value)} className="input-corporate" />
               </div>
 
               <label className="inline-flex items-center gap-2 text-xs font-bold text-gray-700 cursor-pointer">

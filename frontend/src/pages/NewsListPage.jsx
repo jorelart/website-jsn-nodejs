@@ -1,14 +1,15 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import Link from '../components/public/LocalizedLink';
 import { Calendar, ArrowRight, Newspaper, Search } from 'lucide-react';
 import { resolveAssetUrl } from '../services/api';
+import { useLanguage } from '../context/LanguageContext';
 
-const formatDate = (dateStr) => {
+const formatDate = (dateStr, lang) => {
   if (!dateStr) return '';
   const d = new Date(dateStr);
   if (Number.isNaN(d.getTime())) return dateStr;
-  return d.toLocaleDateString('id-ID', {
+  return d.toLocaleDateString(lang === 'en' ? 'en-US' : 'id-ID', {
     day: 'numeric',
     month: 'long',
     year: 'numeric'
@@ -16,9 +17,15 @@ const formatDate = (dateStr) => {
 };
 
 const NewsListPage = () => {
+  const { lang } = useLanguage();
   const { articles = [], loading } = useOutletContext() || {};
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [query, setQuery] = useState('');
+
+  useEffect(() => {
+    setSelectedCategory('All');
+    setQuery('');
+  }, [lang]);
 
   const categories = useMemo(() => {
     const set = new Set(articles.map((a) => a.category).filter(Boolean));
@@ -124,7 +131,7 @@ const NewsListPage = () => {
                     <div className="p-6">
                       <div className="flex items-center gap-1.5 text-xs font-semibold text-gray-500">
                         <Calendar className="h-3.5 w-3.5 text-[#227fc0]" />
-                        <span>{formatDate(article.published_at)}</span>
+                        <span>{formatDate(article.published_at, lang)}</span>
                       </div>
 
                       <Link to={`/news/${article.slug}`}>

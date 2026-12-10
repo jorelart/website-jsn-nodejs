@@ -3,13 +3,14 @@ import { Plus, Pencil, Trash2, Upload, X, Save, Image as ImageIcon } from 'lucid
 import { heroSlidesApi, resolveAssetUrl } from '../../services/api';
 import { confirmDelete, notifyCmsChange } from '../../utils/cmsAlerts';
 
+const EMPTY_SLIDE_TRANSLATION = {
+  badge: '', title: '', subtitle: '', cta_primary_text: '', cta_primary_link: '/#business', image_url: ''
+};
 const EMPTY_SLIDE = {
-  badge: 'NEXT-GEN FIBER INFRASTRUCTURE',
-  title: '',
-  subtitle: '',
-  cta_primary_text: 'Explore Our Business',
-  cta_primary_link: '/#business',
-  image_url: '',
+  translations: {
+    id: { ...EMPTY_SLIDE_TRANSLATION, badge: 'INFRASTRUKTUR FIBER GENERASI BARU', cta_primary_text: 'Jelajahi Layanan' },
+    en: { ...EMPTY_SLIDE_TRANSLATION, badge: 'NEXT-GEN FIBER INFRASTRUCTURE', cta_primary_text: 'Explore Our Business' }
+  },
   sort_order: 1,
   is_active: true
 };
@@ -20,7 +21,8 @@ const AdminHeroSlidesPage = () => {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(EMPTY_SLIDE);
-  const [imageFile, setImageFile] = useState(null);
+  const [imageFiles, setImageFiles] = useState({ id: null, en: null });
+  const [activeLocale, setActiveLocale] = useState('id');
   const [saving, setSaving] = useState(false);
 
   const loadSlides = async () => {
@@ -41,49 +43,42 @@ const AdminHeroSlidesPage = () => {
 
   const openCreateModal = () => {
     setEditingId(null);
-    setForm({ ...EMPTY_SLIDE, sort_order: slides.length + 1 });
-    setImageFile(null);
+    setForm({ ...EMPTY_SLIDE, translations: { id: { ...EMPTY_SLIDE.translations.id }, en: { ...EMPTY_SLIDE.translations.en } }, sort_order: slides.length + 1 });
+    setImageFiles({ id: null, en: null });
+    setActiveLocale('id');
     setModalOpen(true);
   };
 
   const openEditModal = (slide) => {
     setEditingId(slide.id);
     setForm({
-      badge: slide.badge || '',
-      title: slide.title || '',
-      subtitle: slide.subtitle || '',
-      cta_primary_text: slide.cta_primary_text || 'Explore Our Business',
-      cta_primary_link: slide.cta_primary_link || '/#business',
-      image_url: slide.image_url || '',
+      translations: slide.translations || {
+        id: { badge: slide.badge || '', title: slide.title || '', subtitle: slide.subtitle || '', cta_primary_text: slide.cta_primary_text || '', cta_primary_link: slide.cta_primary_link || '/#business', image_url: slide.image_url || '' },
+        en: { badge: slide.badge_en || '', title: slide.title_en || '', subtitle: slide.subtitle_en || '', cta_primary_text: slide.cta_primary_text_en || '', cta_primary_link: slide.cta_primary_link_en || '', image_url: slide.image_url_en || '' }
+      },
       sort_order: slide.sort_order || 1,
       is_active: Boolean(slide.is_active)
     });
-    setImageFile(null);
+    setImageFiles({ id: null, en: null });
+    setActiveLocale('id');
     setModalOpen(true);
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!imageFile && !form.image_url.trim()) {
-      notifyCmsChange('warning', 'Silakan unggah gambar background hero atau isi URL gambar.');
+    if (!form.translations.id.title.trim() || !form.translations.id.subtitle.trim()) {
+      notifyCmsChange('warning', 'Judul dan subjudul Bahasa Indonesia wajib diisi.');
       return;
     }
 
     setSaving(true);
     try {
       const formData = new FormData();
-      formData.append('badge', form.badge);
-      formData.append('title', form.title);
-      formData.append('subtitle', form.subtitle);
-      formData.append('cta_primary_text', form.cta_primary_text);
-      formData.append('cta_primary_link', form.cta_primary_link);
-      formData.append('image_url', form.image_url);
+      formData.append('translations', JSON.stringify(form.translations));
       formData.append('sort_order', String(form.sort_order));
       formData.append('is_active', form.is_active ? '1' : '0');
 
-      if (imageFile) {
-        formData.append('image', imageFile);
-      }
+      Object.entries(imageFiles).forEach(([locale, file]) => { if (file) formData.append(`image_${locale}`, file); });
 
       if (editingId) {
         await heroSlidesApi.update(editingId, formData);
@@ -112,10 +107,15 @@ const AdminHeroSlidesPage = () => {
     }
   };
 
-  const previewUrl = imageFile
-    ? URL.createObjectURL(imageFile)
-    : form.image_url
-    ? resolveAssetUrl(form.image_url)
+  const currentTranslation = form.translations?.[activeLocale] || EMPTY_SLIDE_TRANSLATION;
+  const updateTranslation = (field, value) => setForm((previous) => ({
+    ...previous,
+    translations: { ...previous.translations, [activeLocale]: { ...previous.translations[activeLocale], [field]: value } }
+  }));
+  const previewUrl = imageFiles[activeLocale]
+    ? URL.createObjectURL(imageFiles[activeLocale])
+    : currentTranslation.image_url
+    ? resolveAssetUrl(currentTranslation.image_url)
     : '';
 
   return (
@@ -238,18 +238,7 @@ const AdminHeroSlidesPage = () => {
 
             <form onSubmit={handleSubmit} className="space-y-4 max-h-[75vh] overflow-y-auto pr-1">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
-                <div className="sm:col-span-3">
-                  <label className="block text-xs font-bold text-gray-700 mb-1">
-                    Badge Atas (Huruf Kapital)
-                  </label>
-                  <input
-                    type="text"
-                    value={form.badge}
-                    onChange={(e) => setForm({ ...form, badge: e.target.value })}
-                    placeholder="Contoh: NEXT-GEN FIBER INFRASTRUCTURE"
-                    className="input-corporate"
-                  />
-                </div>
+                <div className="sm:col-span-3"><p className="text-xs font-semibold text-gray-500">Isi teks dan gambar untuk kedua bahasa pada tab terpisah.</p></div>
                 <div>
                   <label className="block text-xs font-bold text-gray-700 mb-1">Urutan</label>
                   <input
@@ -261,32 +250,23 @@ const AdminHeroSlidesPage = () => {
                 </div>
               </div>
 
+              <div className="flex gap-2 border-b border-gray-100">
+                {[['id', 'Bahasa Indonesia (ID)'], ['en', 'English (EN)']].map(([locale, label]) => (
+                  <button key={locale} type="button" onClick={() => setActiveLocale(locale)} className={`border-b-2 px-3 py-2 text-xs font-bold ${activeLocale === locale ? 'border-[#227fc0] text-[#1b5ca2]' : 'border-transparent text-gray-500'}`}>{label}</button>
+                ))}
+              </div>
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">
-                  Headline Utama *
-                </label>
-                <input
-                  type="text"
-                  value={form.title}
-                  onChange={(e) => setForm({ ...form, title: e.target.value })}
-                  placeholder="Headline utama slide hero..."
-                  className="input-corporate"
-                  required
-                />
+                <label className="block text-xs font-bold text-gray-700 mb-1">Badge {activeLocale.toUpperCase()}</label>
+                <input type="text" value={currentTranslation.badge || ''} onChange={(e) => updateTranslation('badge', e.target.value)} className="input-corporate" />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-gray-700 mb-1">Headline Utama {activeLocale === 'id' ? '*' : ''}</label>
+                <input type="text" value={currentTranslation.title || ''} onChange={(e) => updateTranslation('title', e.target.value)} className="input-corporate" required={activeLocale === 'id'} />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">
-                  Subheadline / Deskripsi *
-                </label>
-                <textarea
-                  rows={3}
-                  value={form.subtitle}
-                  onChange={(e) => setForm({ ...form, subtitle: e.target.value })}
-                  placeholder="Penjelasan singkat nilai layanan..."
-                  className="input-corporate"
-                  required
-                />
+                <label className="block text-xs font-bold text-gray-700 mb-1">Subheadline / Deskripsi {activeLocale === 'id' ? '*' : ''}</label>
+                <textarea rows={3} value={currentTranslation.subtitle || ''} onChange={(e) => updateTranslation('subtitle', e.target.value)} className="input-corporate" required={activeLocale === 'id'} />
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -296,8 +276,8 @@ const AdminHeroSlidesPage = () => {
                   </label>
                   <input
                     type="text"
-                    value={form.cta_primary_text}
-                    onChange={(e) => setForm({ ...form, cta_primary_text: e.target.value })}
+                    value={currentTranslation.cta_primary_text || ''}
+                    onChange={(e) => updateTranslation('cta_primary_text', e.target.value)}
                     className="input-corporate"
                   />
                 </div>
@@ -307,8 +287,8 @@ const AdminHeroSlidesPage = () => {
                   </label>
                   <input
                     type="text"
-                    value={form.cta_primary_link}
-                    onChange={(e) => setForm({ ...form, cta_primary_link: e.target.value })}
+                    value={currentTranslation.cta_primary_link || ''}
+                    onChange={(e) => updateTranslation('cta_primary_link', e.target.value)}
                     className="input-corporate"
                   />
                 </div>
@@ -317,23 +297,23 @@ const AdminHeroSlidesPage = () => {
               {/* Background Image Upload or URL */}
               <div className="rounded-xl bg-gray-50 p-4 border border-gray-100 space-y-3">
                 <label className="block text-xs font-bold text-gray-700">
-                  Gambar Background Full-Width (Resolusi Rekomendasi 1920x1080) *
+                  Gambar Background Full-Width ({activeLocale.toUpperCase()}, opsional)
                 </label>
                 <div className="flex flex-wrap items-center gap-3">
                   <label className="inline-flex items-center gap-2 cursor-pointer rounded-xl border border-gray-200 bg-white px-4 py-2 text-xs font-bold text-gray-800 hover:border-[#227fc0]">
                     <Upload className="h-4 w-4 text-[#227fc0]" />
-                    <span>{imageFile ? imageFile.name : 'Upload File Gambar'}</span>
+                    <span>{imageFiles[activeLocale]?.name || 'Upload File Gambar'}</span>
                     <input
                       type="file"
                       accept="image/*"
-                      onChange={(e) => setImageFile(e.target.files?.[0] || null)}
+                      onChange={(e) => setImageFiles((previous) => ({ ...previous, [activeLocale]: e.target.files?.[0] || null }))}
                       className="hidden"
                     />
                   </label>
                   <input
                     type="text"
-                    value={form.image_url}
-                    onChange={(e) => setForm({ ...form, image_url: e.target.value })}
+                    value={currentTranslation.image_url || ''}
+                    onChange={(e) => updateTranslation('image_url', e.target.value)}
                     placeholder="Atau tempel URL gambar https://..."
                     className="input-corporate flex-1 py-2 text-xs"
                   />
@@ -344,7 +324,7 @@ const AdminHeroSlidesPage = () => {
                     <img src={previewUrl} alt="Preview" className="h-full w-full object-cover" />
                     <div className="absolute inset-0 bg-gradient-to-r from-gray-950/80 via-gray-900/40 to-transparent flex items-end p-3">
                       <span className="text-xs font-bold text-white line-clamp-1">
-                        {form.title || 'Live Contrast Preview'}
+                        {currentTranslation.title || 'Live Contrast Preview'}
                       </span>
                     </div>
                   </div>

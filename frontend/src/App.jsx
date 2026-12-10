@@ -6,6 +6,7 @@ import PublicLayout from './components/public/PublicLayout';
 import LandingPage from './pages/LandingPage';
 import NewsListPage from './pages/NewsListPage';
 import ArticleDetailPage from './pages/ArticleDetailPage';
+import SpeedtestPage from './pages/SpeedtestPage';
 
 import ProtectedRoute from './components/admin/ProtectedRoute';
 import AdminLayout from './components/admin/AdminLayout';
@@ -25,23 +26,22 @@ const App = () => {
     <AuthProvider>
       <Routes>
           {/* Global Public Layout Wrapper (Sticky Navbar + Stock Ticker + Hover Mega Menus + Footer) */}
-          <Route element={<PublicLayout />}>
+        <Route element={<PublicLayout />}>
             <Route path="/" element={<LandingPage />} />
             <Route path="/about-us" element={<Navigate to="/#about" replace />} />
             <Route path="/media" element={<Navigate to="/#media" replace />} />
             <Route path="/news" element={<NewsListPage />} />
+            <Route path="/speedtest" element={<SpeedtestPage />} />
             <Route path="/news/:slug" element={<ArticleDetailPage />} />
             <Route path="/articles/:slug" element={<ArticleDetailPage />} />
-          </Route>
-
-          <Route path="/en" element={<PublicLayout />}>
-            <Route index element={<LandingPage />} />
-            <Route path="about-us" element={<Navigate to="/en/#about" replace />} />
-            <Route path="media" element={<Navigate to="/en/#media" replace />} />
-            <Route path="news" element={<NewsListPage />} />
-            <Route path="news/:slug" element={<ArticleDetailPage />} />
-            <Route path="articles/:slug" element={<ArticleDetailPage />} />
-            <Route path="*" element={<Navigate to="/en" replace />} />
+            <Route path="/en" element={<LandingPage />} />
+            <Route path="/en/about-us" element={<Navigate to="/en/#about" replace />} />
+            <Route path="/en/media" element={<Navigate to="/en/#media" replace />} />
+            <Route path="/en/news" element={<NewsListPage />} />
+            <Route path="/en/speedtest" element={<SpeedtestPage />} />
+            <Route path="/en/news/:slug" element={<ArticleDetailPage />} />
+            <Route path="/en/articles/:slug" element={<ArticleDetailPage />} />
+            <Route path="/en/*" element={<Navigate to="/en" replace />} />
           </Route>
 
           {/* Admin CMS Authentication */}

@@ -134,7 +134,11 @@ const Navbar = ({
           className="flex items-center gap-3 group"
         >
           {settings?.logo_dark_url ? (
-            <img src={resolveAssetUrl(settings.logo_dark_url)} alt={companyName} className="h-10 max-w-40 object-contain transition-transform group-hover:scale-[1.02]" />
+            <img
+              src={resolveAssetUrl(settings.logo_dark_url)}
+              alt={companyName}
+              className="h-10 max-w-40 object-contain transition-transform group-hover:scale-[1.02]"
+            />
           ) : (
             <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-gradient text-white font-extrabold text-lg shadow-brand transition-transform group-hover:scale-105">
               {shortBrand.slice(0, 3).toUpperCase()}
@@ -218,6 +222,14 @@ const Navbar = ({
             className="text-sm font-semibold text-gray-700 transition-colors hover:text-[#1b5ca2] py-2"
           >
             Coverage
+          </Link>
+
+          <Link
+            to="/speedtest"
+            onMouseEnter={() => setActiveMega(null)}
+            className="text-sm font-semibold text-gray-700 transition-colors hover:text-[#1b5ca2] py-2"
+          >
+            Speedtest
           </Link>
 
           {/* MEDIA MEGA MENU TRIGGER */}
@@ -647,6 +659,14 @@ const Navbar = ({
               className="rounded-xl px-4 py-2.5 text-sm font-bold text-gray-800 hover:bg-brand-50"
             >
               {t("navCoverage")}
+            </Link>
+
+            <Link
+              to="/speedtest"
+              onClick={closeAllMenus}
+              className="rounded-xl px-4 py-2.5 text-sm font-bold text-gray-800 hover:bg-brand-50"
+            >
+              Speedtest
             </Link>
 
             {/* Mobile Media Accordion */}

@@ -189,6 +189,56 @@ CREATE TABLE IF NOT EXISTS `partners` (
   INDEX `idx_partners_display` (`is_active`, `sort_order`, `id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS `article_translations` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `article_id` INT NOT NULL,
+  `locale` ENUM('id', 'en') NOT NULL,
+  `title` VARCHAR(255) NOT NULL,
+  `slug` VARCHAR(255) NOT NULL,
+  `category` VARCHAR(100) NOT NULL DEFAULT 'Press Release',
+  `excerpt` TEXT NOT NULL,
+  `content` LONGTEXT NOT NULL,
+  `thumbnail_url` VARCHAR(255) DEFAULT NULL,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY `uq_article_translation_locale` (`article_id`, `locale`),
+  UNIQUE KEY `uq_article_translation_slug` (`locale`, `slug`),
+  CONSTRAINT `fk_article_translation_article` FOREIGN KEY (`article_id`) REFERENCES `articles` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `hero_slide_translations` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `hero_slide_id` INT NOT NULL,
+  `locale` ENUM('id', 'en') NOT NULL,
+  `badge` VARCHAR(150) DEFAULT NULL,
+  `title` VARCHAR(255) NOT NULL,
+  `subtitle` TEXT NOT NULL,
+  `cta_primary_text` VARCHAR(80) DEFAULT NULL,
+  `cta_primary_link` VARCHAR(255) DEFAULT NULL,
+  `image_url` VARCHAR(255) DEFAULT NULL,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY `uq_hero_slide_translation_locale` (`hero_slide_id`, `locale`),
+  CONSTRAINT `fk_hero_slide_translation_slide` FOREIGN KEY (`hero_slide_id`) REFERENCES `hero_slides` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `business_pillar_translations` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `business_pillar_id` INT NOT NULL,
+  `locale` ENUM('id', 'en') NOT NULL,
+  `title` VARCHAR(150) NOT NULL,
+  `slug` VARCHAR(150) NOT NULL,
+  `short_description` TEXT NOT NULL,
+  `full_description` TEXT DEFAULT NULL,
+  `features` JSON DEFAULT NULL,
+  `detail_url` VARCHAR(255) DEFAULT NULL,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY `uq_business_pillar_translation_locale` (`business_pillar_id`, `locale`),
+  UNIQUE KEY `uq_business_pillar_translation_slug` (`locale`, `slug`),
+  CONSTRAINT `fk_business_pillar_translation_pillar` FOREIGN KEY (`business_pillar_id`) REFERENCES `business_pillars` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- ============================================================================
 -- SEEDER DATA AWAL BILINGUAL (BAHASA INDONESIA & ENGLISH)
 -- Default Admin Login: admin@jsn.co.id / admin123

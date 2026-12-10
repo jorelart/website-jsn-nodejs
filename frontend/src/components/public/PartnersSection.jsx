@@ -83,9 +83,7 @@ const PartnersSection = ({ partners = [] }) => {
             {lang === "en" ? "Our Network" : "Jaringan Kami"}
           </span>
           <h2 className="text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl">
-            {lang === "en"
-              ? "Partners, Content & Clients"
-              : "Partner, Konten & Klien"}
+            {lang === "en" ? "Partners & Clients" : "Partner & Klien"}
           </h2>
         </div>
 

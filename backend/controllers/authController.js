@@ -94,7 +94,10 @@ exports.getDashboardSummary = async (_req, res) => {
     );
 
     const [recentArticles] = await pool.query(
-      'SELECT id, title, category, published_at, is_published FROM articles ORDER BY published_at DESC, id DESC LIMIT 5'
+      `SELECT a.id, t.title, t.category, a.published_at, a.is_published
+       FROM articles a
+       LEFT JOIN article_translations t ON t.article_id = a.id AND t.locale = 'id'
+       ORDER BY a.published_at DESC, a.id DESC LIMIT 5`
     );
 
     return res.json({

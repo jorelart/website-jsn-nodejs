@@ -24,7 +24,8 @@ const LandingPage = () => {
     selectedLeadPillar
   } = useOutletContext() || {};
 
-  const [selectedArticle, setSelectedArticle] = useState(null);
+  const [selectedArticleId, setSelectedArticleId] = useState(null);
+  const selectedArticle = articles.find((article) => String(article.id) === String(selectedArticleId)) || null;
 
   if (loading) {
     return (
@@ -66,7 +67,7 @@ const LandingPage = () => {
 
       <MediaActivitiesSection
         articles={articles}
-        onOpenArticle={(article) => setSelectedArticle(article)}
+        onOpenArticle={(article) => setSelectedArticleId(article.id)}
       />
 
       <MultiStepLeadForm
@@ -78,7 +79,7 @@ const LandingPage = () => {
       {selectedArticle && (
         <ArticleDetailModal
           article={selectedArticle}
-          onClose={() => setSelectedArticle(null)}
+          onClose={() => setSelectedArticleId(null)}
         />
       )}
     </>

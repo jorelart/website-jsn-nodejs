@@ -3,29 +3,36 @@ import { useParams, useOutletContext } from 'react-router-dom';
 import Link from '../components/public/LocalizedLink';
 import { ArrowLeft, Calendar, User, ArrowRight } from 'lucide-react';
 import { articlesApi, resolveAssetUrl } from '../services/api';
+import { useLanguage } from '../context/LanguageContext';
 
 const ArticleDetailPage = () => {
   const { slug } = useParams();
+  const { lang } = useLanguage();
   const { articles = [] } = useOutletContext() || {};
   const [article, setArticle] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    setLoading(true);
+  }, [slug]);
+
+  useEffect(() => {
+    let isCurrentRequest = true;
     window.scrollTo(0, 0);
     const loadArticle = async () => {
-      setLoading(true);
       try {
         const articleRes = await articlesApi.getOne(slug);
-        setArticle(articleRes.data.data);
+        if (isCurrentRequest) setArticle(articleRes.data.data);
       } catch (err) {
         console.error('Load article error:', err);
-        setArticle(null);
+        if (isCurrentRequest) setArticle(null);
       } finally {
-        setLoading(false);
+        if (isCurrentRequest) setLoading(false);
       }
     };
     loadArticle();
-  }, [slug]);
+    return () => { isCurrentRequest = false; };
+  }, [slug, lang]);
 
   if (loading) {
     return (

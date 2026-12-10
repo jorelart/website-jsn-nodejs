@@ -4,11 +4,11 @@ import { Calendar, ArrowRight, Newspaper } from 'lucide-react';
 import { resolveAssetUrl } from '../../services/api';
 import { useLanguage } from '../../context/LanguageContext';
 
-const formatDate = (dateStr) => {
+const formatDate = (dateStr, lang) => {
   if (!dateStr) return '';
   const d = new Date(dateStr);
   if (Number.isNaN(d.getTime())) return dateStr;
-  return d.toLocaleDateString('id-ID', {
+  return d.toLocaleDateString(lang === 'en' ? 'en-US' : 'id-ID', {
     day: 'numeric',
     month: 'short',
     year: 'numeric'
@@ -16,7 +16,7 @@ const formatDate = (dateStr) => {
 };
 
 const MediaActivitiesSection = ({ articles, onOpenArticle }) => {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const latestFour = articles.slice(0, 4);
 
   return (
@@ -81,7 +81,7 @@ const MediaActivitiesSection = ({ articles, onOpenArticle }) => {
                     <div className="p-5">
                       <div className="flex items-center gap-1.5 text-xs font-medium text-gray-500">
                         <Calendar className="h-3.5 w-3.5 text-[#227fc0]" />
-                        <span>{formatDate(article.published_at)}</span>
+                        <span>{formatDate(article.published_at, lang)}</span>
                       </div>
 
                       <h3
