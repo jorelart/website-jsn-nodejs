@@ -17,7 +17,7 @@ services:
       timeout: 5s
       retries: 20
       start_period: 20s
-    netwerks:
+    networks:
       - server
 
   db-init:
@@ -36,7 +36,7 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    netwerks:
+    networks:
       - server
 
   backend:
@@ -72,7 +72,7 @@ services:
     depends_on:
       db-init:
         condition: service_completed_successfully
-    netwerks:
+    networks:
       - server
 
   frontend:
@@ -84,7 +84,7 @@ services:
     depends_on:
       backend:
         condition: service_healthy
-    netwerks:
+    networks:
       - server
 
 volumes:
