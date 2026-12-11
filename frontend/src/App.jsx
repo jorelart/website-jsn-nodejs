@@ -20,6 +20,7 @@ import AdminArticlesPage from './pages/admin/AdminArticlesPage';
 import AdminReportsPage from './pages/admin/AdminReportsPage';
 import AdminLeadsPage from './pages/admin/AdminLeadsPage';
 import AdminPartnersPage from './pages/admin/AdminPartnersPage';
+import AdminGalleryPage from './pages/admin/AdminGalleryPage';
 
 const App = () => {
   return (
@@ -65,6 +66,7 @@ const App = () => {
             <Route path="reports" element={<AdminReportsPage />} />
             <Route path="leads" element={<AdminLeadsPage />} />
             <Route path="partners" element={<AdminPartnersPage />} />
+            <Route path="gallery" element={<AdminGalleryPage />} />
           </Route>
 
           {/* Fallback */}

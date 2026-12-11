@@ -12,6 +12,7 @@ const leadRoutes = require('./routes/leadRoutes');
 const heroSlideRoutes = require('./routes/heroSlideRoutes');
 const coverageRoutes = require('./routes/coverageRoutes');
 const partnerRoutes = require('./routes/partnerRoutes');
+const galleryRoutes = require('./routes/galleryRoutes');
 const settingsController = require('./controllers/settingsController');
 
 const app = express();
@@ -54,6 +55,7 @@ app.use('/api/leads', leadRoutes);
 app.use('/api/hero-slides', heroSlideRoutes);
 app.use('/api/coverage', coverageRoutes);
 app.use('/api/partners', partnerRoutes);
+app.use('/api/gallery', galleryRoutes);
 
 // Global Multer & Server Error Handler
 app.use((err, _req, res, _next) => {

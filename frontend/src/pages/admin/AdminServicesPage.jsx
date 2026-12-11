@@ -68,6 +68,14 @@ const AdminServicesPage = () => {
       notifyCmsChange('warning', 'Nama dan deskripsi Bahasa Indonesia wajib diisi.');
       return;
     }
+    const english = form.translations.en;
+    const hasEnglishContent = [english.title, english.slug, english.short_description, english.full_description, english.featuresText]
+      .some((value) => String(value || '').trim()) || String(english.detail_url || '').trim() !== '#register';
+    if (hasEnglishContent && (!english.title.trim() || !english.short_description.trim())) {
+      notifyCmsChange('warning', 'Nama dan deskripsi singkat Bahasa Inggris wajib diisi jika konten English digunakan.');
+      setActiveLocale('en');
+      return;
+    }
     setSaving(true);
     try {
       const translations = Object.fromEntries(['id', 'en'].map((locale) => [locale, {

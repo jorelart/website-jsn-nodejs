@@ -36,6 +36,10 @@
   }
 }
 
+.gallery-swiper .swiper-wrapper {
+  transition-timing-function: linear !important;
+}
+
 @keyframes slideProgress {
   from {
     width: 0%;

@@ -189,6 +189,31 @@ CREATE TABLE IF NOT EXISTS `partners` (
   INDEX `idx_partners_display` (`is_active`, `sort_order`, `id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- 10. Gallery section configuration and image items
+CREATE TABLE IF NOT EXISTS `gallery_section_settings` (
+  `id` TINYINT UNSIGNED NOT NULL PRIMARY KEY DEFAULT 1,
+  `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+  `badge_id` VARCHAR(100) NOT NULL DEFAULT 'Galeri',
+  `badge_en` VARCHAR(100) NOT NULL DEFAULT 'Gallery',
+  `title_id` VARCHAR(255) NOT NULL DEFAULT 'Galeri',
+  `title_en` VARCHAR(255) NOT NULL DEFAULT 'Gallery',
+  `description_id` TEXT DEFAULT NULL,
+  `description_en` TEXT DEFAULT NULL,
+  `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `gallery_items` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `image_url` VARCHAR(255) NOT NULL,
+  `alt_id` VARCHAR(255) DEFAULT NULL,
+  `alt_en` VARCHAR(255) DEFAULT NULL,
+  `sort_order` INT NOT NULL DEFAULT 0,
+  `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX `idx_gallery_display` (`is_active`, `sort_order`, `id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS `article_translations` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
   `article_id` INT NOT NULL,

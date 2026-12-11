@@ -6,6 +6,13 @@ const locales = ['id', 'en'];
 const normalizeLocale = (value) => (value === 'en' ? 'en' : 'id');
 const slugify = (text) => String(text || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const isPublished = (value) => !(value === false || value === '0' || value === 0);
+const validateEnglishTranslation = (translations, files) => {
+  const en = translations.en || {};
+  const hasEnglishContent = [en.title, en.slug, en.excerpt, en.content, en.thumbnail_url]
+    .some((value) => String(value || '').trim()) || Boolean(files?.thumbnail_en?.length);
+  if (hasEnglishContent && !String(en.title || '').trim()) return 'Judul Bahasa Inggris wajib diisi jika konten English digunakan.';
+  return '';
+};
 
 const removeLocalUpload = (fileUrl) => {
   if (!fileUrl || !fileUrl.startsWith('/uploads/')) return;
@@ -150,6 +157,8 @@ exports.createArticle = async (req, res) => {
     if (!idTranslation.title?.trim() || !idTranslation.excerpt?.trim() || !idTranslation.content?.trim()) {
       return res.status(400).json({ success: false, message: 'Judul, ringkasan, dan isi artikel Bahasa Indonesia wajib diisi.' });
     }
+    const englishError = validateEnglishTranslation(translations, req.files);
+    if (englishError) return res.status(400).json({ success: false, message: englishError });
 
     await connection.beginTransaction();
     const [result] = await connection.query(
@@ -185,6 +194,8 @@ exports.updateArticle = async (req, res) => {
     if (!idTranslation.title?.trim() || !idTranslation.excerpt?.trim() || !idTranslation.content?.trim()) {
       return res.status(400).json({ success: false, message: 'Judul, ringkasan, dan isi artikel Bahasa Indonesia wajib diisi.' });
     }
+    const englishError = validateEnglishTranslation(translations, req.files);
+    if (englishError) return res.status(400).json({ success: false, message: englishError });
 
     await connection.beginTransaction();
     await connection.query(

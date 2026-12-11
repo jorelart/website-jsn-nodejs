@@ -435,7 +435,7 @@ export const LanguageProvider = ({ children }) => {
         ? `/en${pathWithoutEnglishPrefix === "/" ? "" : pathWithoutEnglishPrefix}`
         : pathWithoutEnglishPrefix;
     if (nextLang !== lang)
-      navigate(`${nextPath}${location.search}${location.hash}`);
+      navigate(`${nextPath}${location.search}${location.hash}`, { preventScrollReset: true });
   };
 
   const toggleLang = () => {

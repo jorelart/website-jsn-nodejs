@@ -131,6 +131,17 @@ export const partnersApi = {
   remove: (id) => api.delete(`/partners/${id}`)
 };
 
+export const galleryApi = {
+  getSection: () => api.get('/gallery/section'),
+  updateSection: (payload) => api.put('/gallery/section', payload),
+  getItems: (includeInactive = false) => api.get(`/gallery/items${includeInactive ? '?all=true' : ''}`),
+  createItem: (formData) =>
+    api.post('/gallery/items', formData, { headers: { 'Content-Type': 'multipart/form-data' } }),
+  updateItem: (id, formData) =>
+    api.put(`/gallery/items/${id}`, formData, { headers: { 'Content-Type': 'multipart/form-data' } }),
+  removeItem: (id) => api.delete(`/gallery/items/${id}`)
+};
+
 export const authApi = {
   login: (credentials) => api.post('/auth/login', credentials),
   me: () => api.get('/auth/me'),

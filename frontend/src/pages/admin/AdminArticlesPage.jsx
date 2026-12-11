@@ -86,6 +86,14 @@ const AdminArticlesPage = () => {
       setActiveLocale('id');
       return;
     }
+    const english = form.translations.en;
+    const hasEnglishContent = [english.title, english.slug, english.excerpt, english.content, english.thumbnail_url]
+      .some((value) => String(value || '').trim()) || Boolean(thumbFiles.en);
+    if (hasEnglishContent && !english.title.trim()) {
+      notifyCmsChange('warning', 'Judul Bahasa Inggris wajib diisi jika konten English digunakan.');
+      setActiveLocale('en');
+      return;
+    }
     setSaving(true);
     try {
       const formData = new FormData();

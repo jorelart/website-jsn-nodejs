@@ -1,14 +1,15 @@
-import React, { useState } from 'react';
-import { useOutletContext } from 'react-router-dom';
-import HeroSection from '../components/public/HeroSection';
-import AboutSection from '../components/public/AboutSection';
-import BusinessPillarsSection from '../components/public/BusinessPillarsSection';
-import ReportsSection from '../components/public/ReportsSection';
-import CoverageAreaSection from '../components/public/CoverageAreaSection';
-import MediaActivitiesSection from '../components/public/MediaActivitiesSection';
-import PartnersSection from '../components/public/PartnersSection';
-import MultiStepLeadForm from '../components/public/MultiStepLeadForm';
-import ArticleDetailModal from '../components/public/ArticleDetailModal';
+import React, { useState } from "react";
+import { useOutletContext } from "react-router-dom";
+import HeroSection from "../components/public/HeroSection";
+import AboutSection from "../components/public/AboutSection";
+import BusinessPillarsSection from "../components/public/BusinessPillarsSection";
+import ReportsSection from "../components/public/ReportsSection";
+import CoverageAreaSection from "../components/public/CoverageAreaSection";
+import MediaActivitiesSection from "../components/public/MediaActivitiesSection";
+import GallerySection from "../components/public/GallerySection";
+import PartnersSection from "../components/public/PartnersSection";
+import MultiStepLeadForm from "../components/public/MultiStepLeadForm";
+import ArticleDetailModal from "../components/public/ArticleDetailModal";
 
 const LandingPage = () => {
   const {
@@ -19,13 +20,18 @@ const LandingPage = () => {
     heroSlides = [],
     coveragePoints = [],
     partners = [],
+    gallerySection,
+    galleryItems = [],
     loading,
     openContactModal,
-    selectedLeadPillar
+    selectedLeadPillar,
   } = useOutletContext() || {};
 
   const [selectedArticleId, setSelectedArticleId] = useState(null);
-  const selectedArticle = articles.find((article) => String(article.id) === String(selectedArticleId)) || null;
+  const selectedArticle =
+    articles.find(
+      (article) => String(article.id) === String(selectedArticleId),
+    ) || null;
 
   if (loading) {
     return (
@@ -45,7 +51,7 @@ const LandingPage = () => {
       <HeroSection
         settings={settings}
         slides={heroSlides}
-        onOpenContactModal={() => openContactModal('Enterprise')}
+        onOpenContactModal={() => openContactModal("Enterprise")}
       />
 
       <AboutSection settings={settings} />
@@ -55,9 +61,7 @@ const LandingPage = () => {
         onSelectPillarForLead={(pillar) => openContactModal(pillar)}
       />
 
-      <ReportsSection reports={reports} />
-
-      <PartnersSection partners={partners} />
+      {/* <ReportsSection reports={reports} /> */}
 
       {/* OPERATIONAL & COVERAGE AREA (amCharts 5 Interactive Map) - Positioned before Media & Activities */}
       <CoverageAreaSection
@@ -69,6 +73,10 @@ const LandingPage = () => {
         articles={articles}
         onOpenArticle={(article) => setSelectedArticleId(article.id)}
       />
+
+      <GallerySection section={gallerySection} items={galleryItems} />
+
+      <PartnersSection partners={partners} />
 
       <MultiStepLeadForm
         services={services}

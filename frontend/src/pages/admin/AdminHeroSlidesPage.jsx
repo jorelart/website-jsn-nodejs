@@ -9,7 +9,7 @@ const EMPTY_SLIDE_TRANSLATION = {
 const EMPTY_SLIDE = {
   translations: {
     id: { ...EMPTY_SLIDE_TRANSLATION, badge: 'INFRASTRUKTUR FIBER GENERASI BARU', cta_primary_text: 'Jelajahi Layanan' },
-    en: { ...EMPTY_SLIDE_TRANSLATION, badge: 'NEXT-GEN FIBER INFRASTRUCTURE', cta_primary_text: 'Explore Our Business' }
+    en: { ...EMPTY_SLIDE_TRANSLATION }
   },
   sort_order: 1,
   is_active: true
@@ -68,6 +68,16 @@ const AdminHeroSlidesPage = () => {
     e.preventDefault();
     if (!form.translations.id.title.trim() || !form.translations.id.subtitle.trim()) {
       notifyCmsChange('warning', 'Judul dan subjudul Bahasa Indonesia wajib diisi.');
+      return;
+    }
+    const english = form.translations.en;
+    const hasEnglishContent = [english.badge, english.title, english.subtitle, english.cta_primary_text, english.image_url]
+      .some((value) => String(value || '').trim()) ||
+      (String(english.cta_primary_link || '').trim() && english.cta_primary_link !== '/#business') ||
+      Boolean(imageFiles.en);
+    if (hasEnglishContent && (!english.title.trim() || !english.subtitle.trim())) {
+      notifyCmsChange('warning', 'Headline dan deskripsi Bahasa Inggris wajib diisi jika konten English digunakan.');
+      setActiveLocale('en');
       return;
     }
 

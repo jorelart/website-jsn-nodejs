@@ -118,7 +118,8 @@ const databaseHasCmsData = async (connection) => {
     'leads',
     'hero_slides',
     'coverage_points',
-    'partners'
+    'partners',
+    'gallery_items'
   ];
 
   for (const table of tables) {

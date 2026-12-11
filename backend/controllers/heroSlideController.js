@@ -18,6 +18,17 @@ const parseTranslations = (raw, body) => {
     en: { badge: body.badge_en, title: body.title_en, subtitle: body.subtitle_en, cta_primary_text: body.cta_primary_text_en, cta_primary_link: body.cta_primary_link_en, image_url: body.image_url_en }
   };
 };
+const validateEnglishTranslation = (translations, files) => {
+  const en = translations.en || {};
+  const link = String(en.cta_primary_link || '').trim();
+  const hasEnglishContent = [en.badge, en.title, en.subtitle, en.cta_primary_text, en.image_url]
+    .some((value) => String(value || '').trim()) ||
+    (link && link !== '/#business') || Boolean(files?.image_en?.length);
+  if (hasEnglishContent && (!String(en.title || '').trim() || !String(en.subtitle || '').trim())) {
+    return 'Headline dan deskripsi Bahasa Inggris wajib diisi jika konten English digunakan.';
+  }
+  return '';
+};
 const getTranslations = async (db, ids) => {
   if (!ids.length) return new Map();
   const marks = ids.map(() => '?').join(',');
@@ -87,6 +98,8 @@ exports.createSlide = async (req, res) => {
   try {
     const translations = parseTranslations(req.body.translations, req.body);
     if (!hasRequiredId(translations)) return res.status(400).json({ success: false, message: 'Judul dan subjudul Bahasa Indonesia wajib diisi.' });
+    const englishError = validateEnglishTranslation(translations, req.files);
+    if (englishError) return res.status(400).json({ success: false, message: englishError });
     await connection.beginTransaction();
     const [result] = await connection.query('INSERT INTO hero_slides (sort_order, is_active) VALUES (?, ?)',
       [Number(req.body.sort_order) || 0, req.body.is_active === false || req.body.is_active === '0' || req.body.is_active === 0 ? 0 : 1]);
@@ -114,6 +127,8 @@ exports.updateSlide = async (req, res) => {
     if (!existing.length) return res.status(404).json({ success: false, message: 'Slide hero tidak ditemukan.' });
     const translations = parseTranslations(req.body.translations, req.body);
     if (!hasRequiredId(translations)) return res.status(400).json({ success: false, message: 'Judul dan subjudul Bahasa Indonesia wajib diisi.' });
+    const englishError = validateEnglishTranslation(translations, req.files);
+    if (englishError) return res.status(400).json({ success: false, message: englishError });
     await connection.beginTransaction();
     await connection.query('UPDATE hero_slides SET sort_order = ?, is_active = ? WHERE id = ?',
       [req.body.sort_order !== undefined ? Number(req.body.sort_order) || 0 : existing[0].sort_order,

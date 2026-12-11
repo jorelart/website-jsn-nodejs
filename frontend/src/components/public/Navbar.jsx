@@ -13,6 +13,7 @@ import {
   Phone,
   Mail,
   Wallet,
+  Gauge,
 } from "lucide-react";
 import { DynamicIcon } from "../../utils/iconMap";
 import { resolveAssetUrl } from "../../services/api";
@@ -121,11 +122,22 @@ const Navbar = ({
 
           <div className="flex items-center gap-4 text-white/90">
             <Link
+              to="/speedtest"
+              tabIndex={scrolled ? -1 : 0}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-white/95 hover:text-white transition font-semibold"
+            >
+              <Gauge className="h-3 w-3" />
+              <span>Speedtest</span>
+            </Link>
+            <span className="text-white/30 hidden md:inline">|</span>
+            <Link
               to="/#coverage"
               tabIndex={scrolled ? -1 : 0}
               className="hover:text-white transition hidden md:inline font-medium"
             >
-              Network Coverage Map
+              Coverage
             </Link>
             <span className="text-white/30 hidden md:inline">|</span>
             <Link
@@ -241,13 +253,13 @@ const Navbar = ({
             Coverage
           </Link>
 
-          <Link
+          {/* <Link
             to="/speedtest"
             onMouseEnter={() => setActiveMega(null)}
             className="text-sm font-semibold text-gray-700 transition-colors hover:text-[#1b5ca2] py-2"
           >
             Speedtest
-          </Link>
+          </Link> */}
 
           {/* MEDIA MEGA MENU TRIGGER */}
           <div

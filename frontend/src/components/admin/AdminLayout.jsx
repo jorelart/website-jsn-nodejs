@@ -25,6 +25,7 @@ const MENU_ITEMS = [
     to: "/admin/hero-slides",
     icon: GalleryHorizontalEnd,
   },
+  { label: "Gallery", to: "/admin/gallery", icon: GalleryHorizontalEnd },
   { label: "Business Pillars", to: "/admin/services", icon: Layers },
   { label: "Coverage Map (POP)", to: "/admin/coverage", icon: MapPin },
   { label: "Media & Press Release", to: "/admin/articles", icon: Newspaper },

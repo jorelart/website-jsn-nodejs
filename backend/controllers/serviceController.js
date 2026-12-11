@@ -86,12 +86,29 @@ const validateId = (translations) => {
   const id = translations.id || {};
   return Boolean(String(id.title || '').trim() && String(id.short_description || '').trim());
 };
+const hasEnglishContent = (translation = {}) => Boolean(
+  String(translation.title || '').trim() ||
+  String(translation.slug || '').trim() ||
+  String(translation.short_description || '').trim() ||
+  String(translation.full_description || '').trim() ||
+  parseFeatures(translation.features).length ||
+  (String(translation.detail_url || '').trim() && String(translation.detail_url).trim() !== '#register')
+);
+const validateTranslations = (translations) => {
+  if (!validateId(translations)) return 'Nama dan deskripsi singkat Bahasa Indonesia wajib diisi.';
+  const en = translations.en || {};
+  if (hasEnglishContent(en) && (!String(en.title || '').trim() || !String(en.short_description || '').trim())) {
+    return 'Nama dan deskripsi singkat Bahasa Inggris wajib diisi jika konten English digunakan.';
+  }
+  return '';
+};
 
 exports.createService = async (req, res) => {
   const connection = await pool.getConnection();
   try {
     const translations = parseTranslations(req.body.translations, req.body);
-    if (!validateId(translations)) return res.status(400).json({ success: false, message: 'Nama dan deskripsi singkat Bahasa Indonesia wajib diisi.' });
+    const validationError = validateTranslations(translations);
+    if (validationError) return res.status(400).json({ success: false, message: validationError });
     await connection.beginTransaction();
     const [result] = await connection.query('INSERT INTO business_pillars (icon, sort_order, is_active) VALUES (?, ?, ?)',
       [req.body.icon || 'Building2', Number(req.body.sort_order) || 0, req.body.is_active === false || req.body.is_active === '0' || req.body.is_active === 0 ? 0 : 1]);
@@ -114,7 +131,8 @@ exports.updateService = async (req, res) => {
     const [existing] = await connection.query('SELECT * FROM business_pillars WHERE id = ?', [id]);
     if (!existing.length) return res.status(404).json({ success: false, message: 'Pilar bisnis tidak ditemukan.' });
     const translations = parseTranslations(req.body.translations, req.body);
-    if (!validateId(translations)) return res.status(400).json({ success: false, message: 'Nama dan deskripsi singkat Bahasa Indonesia wajib diisi.' });
+    const validationError = validateTranslations(translations);
+    if (validationError) return res.status(400).json({ success: false, message: validationError });
     await connection.beginTransaction();
     await connection.query('UPDATE business_pillars SET icon = ?, sort_order = ?, is_active = ? WHERE id = ?',
       [req.body.icon ?? existing[0].icon, req.body.sort_order !== undefined ? Number(req.body.sort_order) || 0 : existing[0].sort_order,
